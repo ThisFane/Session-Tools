@@ -1,0 +1,23 @@
+{
+   "campaignTags": [
+      {"name": "Test Tag"},
+      {"name": "gay"}
+   ],
+   "sessions": [{
+      "teamPool": 2,
+      "notes": [
+         {
+            "noteTags": [],
+            "contentText": "Test Note und so hallo viel text blablabla",
+            "time": "2025-11-04T10:31:34.340930200"
+         },
+         {
+            "noteTags": [],
+            "contentText": "Test Na",
+            "time": "2025-11-04T10:31:34.340930200"
+         }
+      ],
+      "time": "2025-11-04T10:31:34.336911900"
+   }],
+   "name": "Test Campaign"
+}
