@@ -18,7 +18,7 @@ public class Campaign {
         this.campaignTags = new ArrayList<>();
     }
     
-    public Campaign(JSONObject jsonObject) {
+    public Campaign(@NotNull JSONObject jsonObject) {
         this.name = jsonObject.getString("name");
         this.sessions = new ArrayList<>();
         this.campaignTags = new ArrayList<>();

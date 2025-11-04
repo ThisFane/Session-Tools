@@ -13,6 +13,7 @@ import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URL;
+import java.util.ArrayList;
 
 public class SessionToolLauncher extends Application{
     private Button button;
@@ -24,6 +25,8 @@ public class SessionToolLauncher extends Application{
         //save in json; org.json
         
         var campaign = new Campaign("Test Campaign");
+        var cagn = new Campaign("Teign");
+        
         var session = new Session();
         
         
@@ -39,10 +42,14 @@ public class SessionToolLauncher extends Application{
         
         System.out.println(json.toString(4));
         
-        var success = JsonHandler.createJson(campaign);
+        var campaigns = new ArrayList<Campaign>();
+        campaigns.add(campaign);
+        campaigns.add(cagn);
+        
+        var success = JsonHandler.createJson(campaigns);
         
         var readCampaign = JsonHandler.readJson();
-        System.out.println(readCampaign.toJson().toString(4));
+        System.out.println(readCampaign.get(0).toJson().toString(4));
         
         launch(args);
         

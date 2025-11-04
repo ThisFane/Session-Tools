@@ -2,21 +2,29 @@ package art.merls.sessiontoolmaven;
 
 import art.merls.sessiontoolmaven.data.Campaign;
 import org.jetbrains.annotations.NotNull;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class JsonHandler {
     
-    public static boolean createJson(@NotNull Campaign campaign) {
-        var file = new File("test.json");
+    public static boolean createJson(@NotNull List<Campaign> campaigns) {
+        var file = new File("Data.json");
         try {
             file.createNewFile();
             var writer = new FileWriter(file);
-            writer.write(campaign.toJson().toString(3));
+            JSONArray jsonArray = new JSONArray();
+            for (var campaign : campaigns){
+                jsonArray.put(campaign.toJson());
+            }
+            writer.write(jsonArray.toString(4));
             writer.flush();
             writer.close();
             return true;
@@ -26,15 +34,19 @@ public class JsonHandler {
         }
     }
     
-    public static Campaign readJson() {
-        var file = new File("test.json");
+    public static List<Campaign> readJson() {
+        var file = new File("Data.json");
         try {
-            var reader = new FileReader(file);
-            var json = new JSONObject(reader.readAllAsString());
-            return new Campaign(json);
+            String content = Files.readString(file.toPath());
+            List<Campaign> campaigns = new ArrayList<>();
+            var jsonArray = new JSONArray(content);
+            for (int i = 0; i < jsonArray.length(); i++) {
+                campaigns.add(new Campaign(jsonArray.getJSONObject(i)));
+            }
+            return campaigns;
         } catch (IOException e) {
             e.printStackTrace();
-            return null;
+            return new ArrayList<>();
         }
     }
     

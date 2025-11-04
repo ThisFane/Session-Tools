@@ -11,17 +11,17 @@ import java.util.List;
 
 public class Note {
     private LocalDateTime time;
-    private String contentText;
+    private String content;
     private final List<Tag> noteTags = new ArrayList<>();
     
     public Note(String contentText) {
         this.time = LocalDateTime.now();
-        this.contentText = contentText;
+        this.content = contentText;
     }
     
     public Note(@NotNull JSONObject jsonObject) {
         this.time = LocalDateTime.parse(jsonObject.getString("time"));
-        this.contentText = jsonObject.getString("contentText");
+        this.content = jsonObject.getString("contentText");
         var jsonTags = jsonObject.getJSONArray("noteTags");
         for (int i = 0; i < jsonTags.length(); i++) {
             this.noteTags.add(new Tag(jsonTags.getJSONObject(i)));
@@ -38,7 +38,7 @@ public class Note {
         JSONObject obj = new JSONObject();
         
         obj.put("time", time.toString());
-        obj.put("contentText", contentText);
+        obj.put("contentText", content);
         obj.put("noteTags", jsonTags);
         return obj;
     }
@@ -47,8 +47,8 @@ public class Note {
         return time;
     }
     
-    public String getContentText() {
-        return contentText;
+    public String getContent() {
+        return content;
     }
     
     public List<Tag> getTags() {
