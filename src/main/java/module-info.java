@@ -12,6 +12,7 @@ module art.merls.sessiontoolmaven {
     requires com.almasb.fxgl.all;
     requires org.jetbrains.annotations;
     requires org.json;
+    requires javafx.graphics;
     
     opens art.merls.sessiontoolmaven to javafx.fxml;
     exports art.merls.sessiontoolmaven;

@@ -1,10 +1,15 @@
 package art.merls.sessiontoolmaven;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 import java.net.URL;
 import java.time.LocalDateTime;
@@ -27,6 +32,26 @@ public class TaskController implements Initializable {
     
     public void close(){
        System.exit(0);
+    }
+    
+    
+    public void createCampaign() throws Exception{
+        var fxmlLoader = new FXMLLoader();
+        URL url = getClass().getResource("createCampaignDialog.fxml");
+        fxmlLoader.setLocation(url);
+        
+        Stage popup = new Stage();
+        Parent root = fxmlLoader.load();
+        var scene = new Scene(root);
+        
+        popup.setScene(scene);
+        popup.initModality(Modality.APPLICATION_MODAL);
+        popup.setTitle("Create Campaign");
+        popup.showAndWait();
+    }
+    
+    public void createSession(){
+    
     }
     
     @FXML
