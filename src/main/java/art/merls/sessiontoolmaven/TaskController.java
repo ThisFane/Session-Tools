@@ -63,16 +63,13 @@ public class TaskController implements Initializable {
         popup.setTitle("Create Campaign");
         popup.showAndWait();
     }
-    
-    public void createSession(){
-    
-    }
+
     
     @FXML
     public void onCampaignSelection(){
+        sessionSelection.getItems().clear();
         selectedCampaign = campaignSelection.getSelectionModel().getSelectedItem();
         List<Session> sessions = selectedCampaign.getSessions();
-        sessionSelection.getItems().clear();
         sessionSelection.getItems().addAll(sessions);
         
         sessionSelection.setConverter(new StringConverter<Session>() {
@@ -87,6 +84,22 @@ public class TaskController implements Initializable {
             }
         });
         sessionSelection.getSelectionModel().selectLast();
+    }
+    
+    public void onSessionSelection(){
+        listView.getItems().clear();
+        if(campaignSelection == null) return;
+        if (sessionSelection.getSelectionModel().getSelectedItem() == null) return;
+        var notes = sessionSelection.getSelectionModel().getSelectedItem().getNotes();
+        for(Note note : notes) {
+            listView.getItems().add(note.getContent());
+        }
+        
+    }
+    
+    
+    public void createSession(){
+    
     }
     
     @FXML
