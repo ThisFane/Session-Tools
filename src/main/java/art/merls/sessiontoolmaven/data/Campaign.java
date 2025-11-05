@@ -68,6 +68,11 @@ public class Campaign {
         this.sessions.add(session);
     }
     
+    public void updateSession(Session oldSession, Session newSession){
+        var index = this.sessions.indexOf(oldSession);
+        this.sessions.set(index, newSession);
+    }
+    
     public void removeSession(Session session) {
         this.sessions.remove(session);
     }

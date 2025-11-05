@@ -3,10 +3,6 @@
       {"name": "Test Tag"},
       {"name": "gay"}
    ],
-   "sessions": [{
-      "teamPool": 1,
-      "notes": [],
-      "time": "2025-11-05T12:50:24.286256500"
-   }],
+   "sessions": [],
    "name": "Test Campaign2"
 }

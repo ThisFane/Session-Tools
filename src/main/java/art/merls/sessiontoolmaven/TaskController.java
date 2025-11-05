@@ -16,7 +16,6 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
-import java.io.IOException;
 import java.net.URL;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -106,8 +105,12 @@ public class TaskController implements Initializable {
         updatedCampaign.addSession(session);
         JsonHandler.createJson(updatedCampaign);
         
-        var campaignsIndex = campaignSelection.getItems().indexOf(updatedCampaign);
-        var sessionIndex = campaignSelection.getItems().indexOf(updatedCampaign);
+        reloadData(updatedCampaign);
+    }
+    
+    private void reloadData(Campaign campaign) {
+        var campaignsIndex = campaignSelection.getItems().indexOf(campaign);
+        var sessionIndex = campaignSelection.getItems().indexOf(campaign);
         campaignSelection.getItems().clear();
         campaignSelection.getItems().addAll(JsonHandler.readAllCampaigns());
         campaignSelection.getSelectionModel().select(campaignsIndex);
@@ -117,6 +120,15 @@ public class TaskController implements Initializable {
     @FXML
     public void saveNote() {
         if (text.getText().isEmpty()) return;
+        var updatedCampaign = campaignSelection.getSelectionModel().getSelectedItem();
+        var oldSession = sessionSelection.getSelectionModel().getSelectedItem();
+        var updatedSession = sessionSelection.getSelectionModel().getSelectedItem();
+        updatedSession.addNote(text.getText());
+        
+        updatedCampaign.updateSession(oldSession,updatedSession);
+        
+        JsonHandler.createJson(updatedCampaign);
+        reloadData(updatedCampaign);
         text.clear();
     }
     
