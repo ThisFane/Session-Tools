@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.net.URL;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 
 public class SessionToolLauncher extends Application{
@@ -29,10 +30,12 @@ public class SessionToolLauncher extends Application{
         var campaign2 = new Campaign("Test Campaign2");
         
         var session = new Session();
+        var session2 = new Session(LocalDateTime.now().minusDays(10));
         
        
         
         campaign.addSession(session);
+        campaign.addSession(session2);
         campaign.addCampaignTag("Test Tag");
         campaign.addCampaignTag("gay");
         campaign2.addCampaignTag("Test Tag");

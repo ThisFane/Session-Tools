@@ -18,6 +18,10 @@ public class Session {
         this.time = LocalDateTime.now();
     }
     
+    public Session(LocalDateTime time) {
+        this.time = time;
+    }
+    
     public Session(@NotNull JSONObject jsonObject) {
         this.time = LocalDateTime.parse(jsonObject.getString("time"));
         this.teamPool = (byte) jsonObject.getInt("teamPool");

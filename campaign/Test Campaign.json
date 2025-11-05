@@ -3,21 +3,28 @@
       {"name": "Test Tag"},
       {"name": "gay"}
    ],
-   "sessions": [{
-      "teamPool": 2,
-      "notes": [
-         {
-            "noteTags": [],
-            "contentText": "Test Note und so hallo viel text blablabla",
-            "time": "2025-11-05T10:24:25.598072300"
-         },
-         {
-            "noteTags": [],
-            "contentText": "Test Na",
-            "time": "2025-11-05T10:24:25.598072300"
-         }
-      ],
-      "time": "2025-11-05T10:24:25.594074100"
-   }],
+   "sessions": [
+      {
+         "teamPool": 2,
+         "notes": [
+            {
+               "noteTags": [],
+               "contentText": "Test Note und so hallo viel text blablabla",
+               "time": "2025-11-05T11:16:31.668848900"
+            },
+            {
+               "noteTags": [],
+               "contentText": "Test Na",
+               "time": "2025-11-05T11:16:31.668848900"
+            }
+         ],
+         "time": "2025-11-05T11:16:31.662882700"
+      },
+      {
+         "teamPool": 1,
+         "notes": [],
+         "time": "2025-10-26T11:16:31.666846600"
+      }
+   ],
    "name": "Test Campaign"
 }

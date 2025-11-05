@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.ResourceBundle;
 
 public class TaskController implements Initializable {
-    private Campaign selectedCampaign;
     
     @FXML
     private Button createNote;
@@ -68,7 +67,7 @@ public class TaskController implements Initializable {
     @FXML
     public void onCampaignSelection(){
         sessionSelection.getItems().clear();
-        selectedCampaign = campaignSelection.getSelectionModel().getSelectedItem();
+        Campaign selectedCampaign = campaignSelection.getSelectionModel().getSelectedItem();
         List<Session> sessions = selectedCampaign.getSessions();
         sessionSelection.getItems().addAll(sessions);
         

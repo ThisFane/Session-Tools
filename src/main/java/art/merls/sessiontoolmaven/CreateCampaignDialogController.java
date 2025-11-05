@@ -1,5 +1,6 @@
 package art.merls.sessiontoolmaven;
 
+import art.merls.sessiontoolmaven.data.Campaign;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -23,7 +24,13 @@ public class CreateCampaignDialogController implements Initializable {
     
     @FXML
     public void createCampaign(){
-    
+        var campaign = new Campaign(campaignName.getText());
+        
+        JsonHandler.createJson(campaign);
+        
+        campaignName.clear();
+        Stage stage = (Stage) createCampaign.getScene().getWindow();
+        stage.close();
     }
     
 
