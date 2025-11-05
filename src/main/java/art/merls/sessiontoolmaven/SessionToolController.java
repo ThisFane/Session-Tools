@@ -23,22 +23,22 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.ResourceBundle;
 
-public class TaskController implements Initializable {
+public class SessionToolController implements Initializable {
     
     @FXML
-    private Button createNote;
+    private Button createNoteButton;
     
     @FXML
-    private TextField text;
+    private TextField noteInputField;
     
     @FXML
-    private ComboBox<Campaign> campaignSelection;
+    private ComboBox<Campaign> campaignComboBox;
     
     @FXML
-    private ComboBox<Session> sessionSelection;
+    private ComboBox<Session> sessionComboBox;
     
     @FXML
-    private ListView<String> listView;
+    private ListView<String> noteListView;
     
     
     private static final String IDLE_BUTTON_COLOR = "-fx-background-color: #a63ca0;";
@@ -58,10 +58,12 @@ public class TaskController implements Initializable {
         Parent root = fxmlLoader.load();
         var scene = new Scene(root);
         
+        
         popup.setScene(scene);
         popup.initModality(Modality.APPLICATION_MODAL);
         popup.setTitle("Create Campaign");
         popup.showAndWait();
+        reloadData();
     }
 
     
@@ -74,7 +76,7 @@ public class TaskController implements Initializable {
         List<Session> sessions = getSessions(selectedCampaign);
         addSessionsToSessionSelection(sessions);
         
-        sessionSelection.setConverter(new StringConverter<>() {
+        sessionComboBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(Session session) {
                 return "Session " + sessions.indexOf(session) + " - " + session.getDate().format(DateTimeFormatter.ofPattern("dd MMMM yyyy"));
@@ -86,13 +88,13 @@ public class TaskController implements Initializable {
             }
         });
         
-        sessionSelection.getSelectionModel().selectLast();
+        sessionComboBox.getSelectionModel().selectLast();
     }
     
 
     public void onSessionSelection(){
-        listView.getItems().clear();
-        if(campaignSelection == null) return;
+        noteListView.getItems().clear();
+        if(campaignComboBox == null) return;
         if (getSelectedSession() == null) return;
         loadNotes();
         
@@ -101,37 +103,37 @@ public class TaskController implements Initializable {
     private void loadNotes() {
         var notes = getSelectedSession().getNotes();
         for(Note note : notes) {
-            listView.getItems().addAll(note.getTimeAsString() + " - " + note.getContent());
+            noteListView.getItems().addAll(note.getTimeAsString() + " - " + note.getContent());
         }
     }
     
     
     public void createSession(){
-        if(campaignSelection == null) return;
+        if(campaignComboBox == null) return;
         var session = new Session();
         var updatedCampaign = getSelectedCampaign();
         updatedCampaign.addSession(session);
         savaData();
     }
     
-    private void reloadData() {
-        var campaignsIndex = campaignSelection.getSelectionModel().getSelectedIndex();
-        var sessionIndex = sessionSelection.getSelectionModel().getSelectedIndex();
+    public void reloadData() {
+        var campaignsIndex = campaignComboBox.getSelectionModel().getSelectedIndex();
+        var sessionIndex = sessionComboBox.getSelectionModel().getSelectedIndex();
         clearCampaignSelection();
-        campaignSelection.getItems().addAll(JsonHandler.readAllCampaigns());
-        campaignSelection.getSelectionModel().select(campaignsIndex);
-        sessionSelection.getSelectionModel().select(sessionIndex);
+        campaignComboBox.getItems().addAll(JsonHandler.readAllCampaigns());
+        campaignComboBox.getSelectionModel().select(campaignsIndex);
+        sessionComboBox.getSelectionModel().select(sessionIndex);
     }
     
     @FXML
     public void saveNote() {
-        if (text.getText().isEmpty()) return;
+        if (noteInputField.getText().isEmpty()) return;
         var updatedSession = getSelectedSession();
-        updatedSession.addNote(text.getText());
+        updatedSession.addNote(noteInputField.getText());
         
         savaData();
         
-        text.clear();
+        noteInputField.clear();
     }
     
     private void savaData() {
@@ -142,26 +144,27 @@ public class TaskController implements Initializable {
     
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        createNote.setOnMouseEntered(_ -> createNote.setStyle(ACTIVE_BUTTON_COLOR));
-        createNote.setOnMouseExited(_ -> createNote.setStyle(IDLE_BUTTON_COLOR));
+        createNoteButton.setOnMouseEntered(_ -> createNoteButton.setStyle(ACTIVE_BUTTON_COLOR));
+        createNoteButton.setOnMouseExited(_ -> createNoteButton.setStyle(IDLE_BUTTON_COLOR));
         
         clearCampaignSelection();
-        campaignSelection.getItems().addAll(JsonHandler.readAllCampaigns());
-        campaignSelection.getSelectionModel().selectFirst();
-        if (sessionSelection == null) return;
+        campaignComboBox.getItems().addAll(JsonHandler.readAllCampaigns());
+        campaignComboBox.getSelectionModel().selectFirst();
+        if (sessionComboBox == null) return;
         addSessionsToSessionSelection(getSessions(getSelectedCampaign()));
-        sessionSelection.getSelectionModel().selectLast();
+        sessionComboBox.getSelectionModel().selectLast();
        
-        sessionSelection.setVisibleRowCount(20);
+        sessionComboBox.setVisibleRowCount(20);
+        
         
         loadNotes();
         
         
         
-        sessionSelection.setConverter(new StringConverter<>() {
+        sessionComboBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(Session session) {
-                return "Session " + sessionSelection.getItems().indexOf(session) + " - " + session.getDate().format(DateTimeFormatter.ofPattern("dd MMMM yyyy"));
+                return "Session " + sessionComboBox.getItems().indexOf(session) + " - " + session.getDate().format(DateTimeFormatter.ofPattern("dd MMMM yyyy"));
             }
             
             @Override
@@ -170,7 +173,7 @@ public class TaskController implements Initializable {
             }
         });
         
-        campaignSelection.setConverter(new StringConverter<>() {
+        campaignComboBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(Campaign campaign) {
                 return campaign.getName();
@@ -186,23 +189,23 @@ public class TaskController implements Initializable {
     }
     
     private void clearCampaignSelection() {
-        campaignSelection.getItems().clear();
+        campaignComboBox.getItems().clear();
     }
     
     private Session getSelectedSession() {
-        return sessionSelection.getSelectionModel().getSelectedItem();
+        return sessionComboBox.getSelectionModel().getSelectedItem();
     }
     
     private void clearSessionSelection() {
-        sessionSelection.getItems().clear();
+        sessionComboBox.getItems().clear();
     }
     
     private Campaign getSelectedCampaign() {
-        return campaignSelection.getSelectionModel().getSelectedItem();
+        return campaignComboBox.getSelectionModel().getSelectedItem();
     }
     
     private void addSessionsToSessionSelection(List<Session> sessions) {
-        sessionSelection.getItems().addAll(sessions);
+        sessionComboBox.getItems().addAll(sessions);
     }
     
     private static List<Session> getSessions(@NotNull Campaign selectedCampaign) {

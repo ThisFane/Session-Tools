@@ -25,12 +25,12 @@
       </FlowPane>
       <HBox alignment="CENTER" maxHeight="-Infinity" prefHeight="115.0" prefWidth="347.0">
          <children>
-            <TextField fx:id="campaignName" minHeight="-Infinity" prefHeight="38.0" prefWidth="523.0" style="-fx-background-color: #828196;" HBox.hgrow="ALWAYS">
+            <TextField fx:id="campaignNameInput" minHeight="-Infinity" prefHeight="38.0" prefWidth="523.0" style="-fx-background-color: #828196;" HBox.hgrow="ALWAYS">
                <font>
                   <Font name="System Bold" size="12.0" />
                </font>
             </TextField>
-            <Button fx:id="createCampaign" minWidth="60.0" mnemonicParsing="false" onAction="#createCampaign" prefHeight="38.0" prefWidth="52.0" style="-fx-background-color: #a63ca0;;" text="Save" textOverrun="CLIP">
+            <Button fx:id="createCampaignButton" minWidth="60.0" mnemonicParsing="false" onAction="#createCampaign" prefHeight="38.0" prefWidth="52.0" style="-fx-background-color: #a63ca0;;" text="Save" textOverrun="CLIP">
                <HBox.margin>
                   <Insets left="10.0" />
                </HBox.margin>
