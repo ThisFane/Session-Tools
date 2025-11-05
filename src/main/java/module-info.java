@@ -16,4 +16,6 @@ module art.merls.sessiontoolmaven {
     
     opens art.merls.sessiontoolmaven to javafx.fxml;
     exports art.merls.sessiontoolmaven;
+    exports art.merls.sessiontoolmaven.data;
+    
 }

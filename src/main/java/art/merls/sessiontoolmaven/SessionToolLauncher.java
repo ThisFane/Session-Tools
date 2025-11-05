@@ -12,6 +12,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 
@@ -25,31 +26,42 @@ public class SessionToolLauncher extends Application{
         //save in json; org.json
         
         var campaign = new Campaign("Test Campaign");
-        var cagn = new Campaign("Teign");
+        var campaign2 = new Campaign("Test Campaign2");
         
         var session = new Session();
         
+       
         
         campaign.addSession(session);
         campaign.addCampaignTag("Test Tag");
         campaign.addCampaignTag("gay");
+        campaign2.addCampaignTag("Test Tag");
+        campaign2.addCampaignTag("gay");
         
         session.setTeamPool((byte) 2);
         session.addNote("Test Note und so hallo viel text blablabla");
         session.addNote("Test Na");
         
         var json = campaign.toJson();
+        var json2 = campaign2.toJson();
         
-        System.out.println(json.toString(4));
+        //System.out.println(json.toString(4));
         
-        var campaigns = new ArrayList<Campaign>();
-        campaigns.add(campaign);
-        campaigns.add(cagn);
         
-        var success = JsonHandler.createJson(campaigns);
+        var success = JsonHandler.createJson(campaign);
+        var success2 = JsonHandler.createJson(campaign2);
         
-        var readCampaign = JsonHandler.readJson();
-        System.out.println(readCampaign.get(0).toJson().toString(4));
+        //var readCampaign = JsonHandler.readJson("Test Campaign");
+        //System.out.println(readCampaign.toJson().toString(4));
+        
+        try {
+            var namesList = JsonHandler.getCampaignNames();
+            for (var name : namesList) {
+                System.out.println(name);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         
         launch(args);
         
