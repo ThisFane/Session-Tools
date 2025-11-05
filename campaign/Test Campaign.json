@@ -10,36 +10,20 @@
             {
                "noteTags": [],
                "contentText": "Test Note und so hallo viel text blablabla",
-               "time": "2025-11-05T15:13:36.368546200"
+               "time": "2025-11-05T23:17:07.082688700"
             },
             {
                "noteTags": [],
                "contentText": "Test Na",
-               "time": "2025-11-05T15:13:36.368546200"
-            },
-            {
-               "noteTags": [],
-               "contentText": "test",
-               "time": "2025-11-05T15:13:47.713079"
+               "time": "2025-11-05T23:17:07.082688700"
             }
          ],
-         "time": "2025-11-05T15:13:36.363545600"
+         "time": "2025-11-05T23:17:07.080184300"
       },
       {
          "teamPool": 1,
-         "notes": [
-            {
-               "noteTags": [],
-               "contentText": "test",
-               "time": "2025-11-05T15:13:42.514133900"
-            },
-            {
-               "noteTags": [],
-               "contentText": "test",
-               "time": "2025-11-05T15:13:53.445180900"
-            }
-         ],
-         "time": "2025-10-26T15:13:36.367576600"
+         "notes": [],
+         "time": "2025-10-26T23:17:07.082184400"
       }
    ],
    "name": "Test Campaign"

@@ -1,0 +1,89 @@
+{
+   "campaignTags": [],
+   "sessions": [
+      {
+         "teamPool": 1,
+         "notes": [
+            {
+               "noteTags": [],
+               "contentText": "test",
+               "time": "2025-11-05T22:44:04.519861700"
+            },
+            {
+               "noteTags": [],
+               "contentText": "test",
+               "time": "2025-11-05T22:49:37.460025800"
+            },
+            {
+               "noteTags": [],
+               "contentText": "test",
+               "time": "2025-11-05T22:49:39.644785"
+            }
+         ],
+         "time": "2025-11-05T22:43:21.101901900"
+      },
+      {
+         "teamPool": 1,
+         "notes": [
+            {
+               "noteTags": [],
+               "contentText": "test",
+               "time": "2025-11-05T22:43:30.062175600"
+            },
+            {
+               "noteTags": [],
+               "contentText": "test",
+               "time": "2025-11-05T22:43:33.820470800"
+            },
+            {
+               "noteTags": [],
+               "contentText": "test",
+               "time": "2025-11-05T22:44:09.822273"
+            }
+         ],
+         "time": "2025-11-05T22:43:23.965998100"
+      },
+      {
+         "teamPool": 1,
+         "notes": [
+            {
+               "noteTags": [],
+               "contentText": "test",
+               "time": "2025-11-05T22:49:33.249046"
+            },
+            {
+               "noteTags": [],
+               "contentText": "test",
+               "time": "2025-11-05T22:49:47.077972600"
+            },
+            {
+               "noteTags": [],
+               "contentText": "hallo",
+               "time": "2025-11-05T22:49:54.323361300"
+            },
+            {
+               "noteTags": [],
+               "contentText": "test fasfa",
+               "time": "2025-11-05T22:51:29.538296800"
+            },
+            {
+               "noteTags": [],
+               "contentText": "test",
+               "time": "2025-11-05T22:52:06.313217600"
+            },
+            {
+               "noteTags": [],
+               "contentText": "test",
+               "time": "2025-11-05T22:58:15.208932100"
+            },
+            {
+               "noteTags": [],
+               "contentText": "test",
+               "time": "2025-11-05T22:58:17.561880700"
+            }
+         ],
+         "time": "2025-11-05T22:49:27.509209100"
+      }
+   ],
+   "name": "Hallo"
+}
