@@ -68,6 +68,8 @@ public class TaskController implements Initializable {
     public void onCampaignSelection(){
         sessionSelection.getItems().clear();
         Campaign selectedCampaign = campaignSelection.getSelectionModel().getSelectedItem();
+        if (selectedCampaign == null) return;
+        if (selectedCampaign.getSessions() == null) return;
         List<Session> sessions = selectedCampaign.getSessions();
         sessionSelection.getItems().addAll(sessions);
         
@@ -98,7 +100,18 @@ public class TaskController implements Initializable {
     
     
     public void createSession(){
-    
+        if(campaignSelection == null) return;
+        var session = new Session();
+        var updatedCampaign = campaignSelection.getSelectionModel().getSelectedItem();
+        updatedCampaign.addSession(session);
+        JsonHandler.createJson(updatedCampaign);
+        
+        var campaignsIndex = campaignSelection.getItems().indexOf(updatedCampaign);
+        var sessionIndex = campaignSelection.getItems().indexOf(updatedCampaign);
+        campaignSelection.getItems().clear();
+        campaignSelection.getItems().addAll(JsonHandler.readAllCampaigns());
+        campaignSelection.getSelectionModel().select(campaignsIndex);
+        sessionSelection.getSelectionModel().select(sessionIndex);
     }
     
     @FXML
@@ -114,7 +127,25 @@ public class TaskController implements Initializable {
         
         campaignSelection.getItems().clear();
         campaignSelection.getItems().addAll(JsonHandler.readAllCampaigns());
+        campaignSelection.getSelectionModel().selectFirst();
+        if (sessionSelection == null) return;
+        sessionSelection.getItems().addAll(campaignSelection.getSelectionModel().getSelectedItem().getSessions());
+        sessionSelection.getSelectionModel().selectLast();
+        for(var note : sessionSelection.getSelectionModel().getSelectedItem().getNotes()) {
+            listView.getItems().addAll(note.getContent());
+        }
         
+        sessionSelection.setConverter(new StringConverter<Session>() {
+            @Override
+            public String toString(Session session) {
+                return "Session " + sessionSelection.getItems().indexOf(session) + " - " + session.getDate().format(DateTimeFormatter.ofPattern("dd MMMM YYYY"));
+            }
+            
+            @Override
+            public Session fromString(String s) {
+                return null;
+            }
+        });
         campaignSelection.setConverter(new StringConverter<Campaign>() {
             @Override
             public String toString(Campaign campaign) {
