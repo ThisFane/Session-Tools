@@ -15,6 +15,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
+import org.jetbrains.annotations.NotNull;
 
 import java.net.URL;
 import java.time.format.DateTimeFormatter;
@@ -65,12 +66,12 @@ public class TaskController implements Initializable {
     
     @FXML
     public void onCampaignSelection(){
-        sessionSelection.getItems().clear();
-        Campaign selectedCampaign = campaignSelection.getSelectionModel().getSelectedItem();
+        clearSessionSelection();
+        Campaign selectedCampaign = getSelectedCampaign();
         if (selectedCampaign == null) return;
-        if (selectedCampaign.getSessions() == null) return;
-        List<Session> sessions = selectedCampaign.getSessions();
-        sessionSelection.getItems().addAll(sessions);
+        if (getSessions(selectedCampaign) == null) return;
+        List<Session> sessions = getSessions(selectedCampaign);
+        addSessionsToSessionSelection(sessions);
         
         sessionSelection.setConverter(new StringConverter<Session>() {
             @Override
@@ -83,14 +84,16 @@ public class TaskController implements Initializable {
                 return null;
             }
         });
+        
         sessionSelection.getSelectionModel().selectLast();
     }
     
+
     public void onSessionSelection(){
         listView.getItems().clear();
         if(campaignSelection == null) return;
-        if (sessionSelection.getSelectionModel().getSelectedItem() == null) return;
-        var notes = sessionSelection.getSelectionModel().getSelectedItem().getNotes();
+        if (getSelectedSession() == null) return;
+        var notes = getSelectedSession().getNotes();
         for(Note note : notes) {
             listView.getItems().add(note.getContent());
         }
@@ -101,7 +104,7 @@ public class TaskController implements Initializable {
     public void createSession(){
         if(campaignSelection == null) return;
         var session = new Session();
-        var updatedCampaign = campaignSelection.getSelectionModel().getSelectedItem();
+        var updatedCampaign = getSelectedCampaign();
         updatedCampaign.addSession(session);
         JsonHandler.createJson(updatedCampaign);
         
@@ -111,7 +114,7 @@ public class TaskController implements Initializable {
     private void reloadData(Campaign campaign) {
         var campaignsIndex = campaignSelection.getItems().indexOf(campaign);
         var sessionIndex = campaignSelection.getItems().indexOf(campaign);
-        campaignSelection.getItems().clear();
+        campaignSelectorClear();
         campaignSelection.getItems().addAll(JsonHandler.readAllCampaigns());
         campaignSelection.getSelectionModel().select(campaignsIndex);
         sessionSelection.getSelectionModel().select(sessionIndex);
@@ -120,12 +123,11 @@ public class TaskController implements Initializable {
     @FXML
     public void saveNote() {
         if (text.getText().isEmpty()) return;
-        var updatedCampaign = campaignSelection.getSelectionModel().getSelectedItem();
-        var oldSession = sessionSelection.getSelectionModel().getSelectedItem();
-        var updatedSession = sessionSelection.getSelectionModel().getSelectedItem();
+        var updatedCampaign = getSelectedCampaign();
+        var updatedSession = getSelectedSession();
         updatedSession.addNote(text.getText());
         
-        updatedCampaign.updateSession(oldSession,updatedSession);
+        updatedCampaign.updateSession(getSelectedSession(),updatedSession);
         
         JsonHandler.createJson(updatedCampaign);
         reloadData(updatedCampaign);
@@ -137,13 +139,13 @@ public class TaskController implements Initializable {
         createNote.setOnMouseEntered(mouse -> createNote.setStyle(ACTIVE_BUTTON_COLOR));
         createNote.setOnMouseExited(mouse -> createNote.setStyle(IDLE_BUTTON_COLOR));
         
-        campaignSelection.getItems().clear();
+        campaignSelectorClear();
         campaignSelection.getItems().addAll(JsonHandler.readAllCampaigns());
         campaignSelection.getSelectionModel().selectFirst();
         if (sessionSelection == null) return;
-        sessionSelection.getItems().addAll(campaignSelection.getSelectionModel().getSelectedItem().getSessions());
+        addSessionsToSessionSelection(getSessions(getSelectedCampaign()));
         sessionSelection.getSelectionModel().selectLast();
-        for(var note : sessionSelection.getSelectionModel().getSelectedItem().getNotes()) {
+        for(var note : getSelectedSession().getNotes()) {
             listView.getItems().addAll(note.getContent());
         }
         
@@ -172,5 +174,30 @@ public class TaskController implements Initializable {
         
         
     }
+    
+    private void campaignSelectorClear() {
+        campaignSelection.getItems().clear();
+    }
+    
+    private Session getSelectedSession() {
+        return sessionSelection.getSelectionModel().getSelectedItem();
+    }
+    
+    private void clearSessionSelection() {
+        sessionSelection.getItems().clear();
+    }
+    
+    private Campaign getSelectedCampaign() {
+        return campaignSelection.getSelectionModel().getSelectedItem();
+    }
+    
+    private void addSessionsToSessionSelection(List<Session> sessions) {
+        sessionSelection.getItems().addAll(sessions);
+    }
+    
+    private static List<Session> getSessions(@NotNull Campaign selectedCampaign) {
+        return selectedCampaign.getSessions();
+    }
+    
     
 }
