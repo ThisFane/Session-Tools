@@ -16,7 +16,7 @@ import java.util.List;
 
 
 public class JsonHandler {
-    private static final String PATH = "campaign/";
+    public static final String PATH = "campaign/";
     
     /**
      * Creates a JSON file for the specified campaign. The file will be created

@@ -17,6 +17,8 @@ import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import org.jetbrains.annotations.NotNull;
 
+import java.awt.*;
+import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.time.format.DateTimeFormatter;
@@ -186,6 +188,15 @@ public class SessionToolController implements Initializable {
         });
         
         
+    }
+    
+    @FXML
+    public void openDataFolder(){
+        try {
+            Desktop.getDesktop().open(new File(JsonHandler.PATH));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
     
     private void clearCampaignSelection() {
