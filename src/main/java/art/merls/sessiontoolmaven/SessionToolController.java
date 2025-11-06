@@ -16,7 +16,6 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import org.jetbrains.annotations.NotNull;
-
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
@@ -199,26 +198,61 @@ public class SessionToolController implements Initializable {
         }
     }
     
+    /**
+     * Clears the current selection of campaigns in the campaignComboBox.
+     * This method removes all items from the campaignComboBox's item list,
+     * effectively resetting any previous campaign selections.
+     */
     private void clearCampaignSelection() {
         campaignComboBox.getItems().clear();
     }
     
+    /**
+     * Retrieves the currently selected session from the sessionComboBox.
+     *
+     * @return The selected Session object from the sessionComboBox, or null if no session is selected.
+     */
     private Session getSelectedSession() {
         return sessionComboBox.getSelectionModel().getSelectedItem();
     }
     
+    /**
+     * Clears the current selection of sessions in the sessionComboBox.
+     *
+     * This method removes all items from the sessionComboBox's item list,
+     * effectively resetting any previously selected sessions.
+     */
     private void clearSessionSelection() {
         sessionComboBox.getItems().clear();
     }
     
+    /**
+     * Retrieves the currently selected campaign from the campaignComboBox.
+     *
+     * @return The selected Campaign object from the campaignComboBox, or null if no campaign is selected.
+     */
     private Campaign getSelectedCampaign() {
         return campaignComboBox.getSelectionModel().getSelectedItem();
     }
     
+    /**
+     * Populates the sessionComboBox with the provided list of sessions.
+     * This method adds all items from the given session list to the sessionComboBox's item list.
+     *
+     * @param sessions the list of Session objects to be added to the sessionComboBox.
+     *                 Must not be null and should contain valid Session instances.
+     */
     private void addSessionsToSessionSelection(List<Session> sessions) {
         sessionComboBox.getItems().addAll(sessions);
     }
     
+    /**
+     * Retrieves the list of sessions associated with the specified campaign.
+     *
+     * @param selectedCampaign The campaign from which to retrieve the list of sessions.
+     *                         Must not be null.
+     * @return A list of Session objects associated with the given campaign.
+     */
     private static List<Session> getSessions(@NotNull Campaign selectedCampaign) {
         return selectedCampaign.getSessions();
     }
