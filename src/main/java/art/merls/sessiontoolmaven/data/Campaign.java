@@ -7,6 +7,11 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents a Campaign with a name, a list of sessions, and associated tags.
+ * This class provides methods to manage the sessions and tags related to the campaign,
+ * as well as functionality to serialize and deserialize its data to and from JSON.
+ */
 public class Campaign {
     private String name;
     private List<Session> sessions;

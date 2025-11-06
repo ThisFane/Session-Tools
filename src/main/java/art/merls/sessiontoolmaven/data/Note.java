@@ -9,6 +9,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents a Note containing a timestamp, content, and associated tags.
+ * Provides methods for managing tags, serializing to JSON, and retrieving note data.
+ */
 public class Note {
     private LocalDateTime time;
     private String content;

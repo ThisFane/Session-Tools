@@ -9,6 +9,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents a session that contains a timestamp, a pool identifier for teams,
+ * and a collection of associated notes. This class provides methods for managing
+ * the session's properties and serializing its data to JSON.
+ */
 public class Session {
     private LocalDateTime time;
     private byte teamPool = 1;

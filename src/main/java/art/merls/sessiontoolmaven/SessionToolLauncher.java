@@ -57,14 +57,12 @@ public class SessionToolLauncher extends Application{
         //var readCampaign = JsonHandler.readJson("Test Campaign");
         //System.out.println(readCampaign.toJson().toString(4));
         
-        try {
-            var namesList = JsonHandler.getCampaignNames();
-            for (var name : namesList) {
-                System.out.println(name);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
+        
+        var namesList = JsonHandler.getCampaignNames();
+        for (var name : namesList) {
+            System.out.println(name);
         }
+        
         
         launch(args);
         
