@@ -27,7 +27,6 @@ public class Session {
         this.time = LocalDateTime.now();
     }
     
-    
     /**
      * Constructs a new Session object using the specified timestamp.
      *
