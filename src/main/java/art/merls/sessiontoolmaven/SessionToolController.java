@@ -11,6 +11,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -40,6 +41,9 @@ public class SessionToolController implements Initializable {
     
     @FXML
     private ListView<String> noteListView;
+    
+    @FXML
+    private TextArea teamPool;
     
     
     private static final String IDLE_BUTTON_COLOR = "-fx-background-color: #a63ca0;";
@@ -98,7 +102,11 @@ public class SessionToolController implements Initializable {
         if(campaignComboBox == null) return;
         if (getSelectedSession() == null) return;
         loadNotes();
-        
+        reloadTeamPool();
+    }
+    
+    private void reloadTeamPool() {
+        teamPool.setText(Byte.toString(getSelectedSession().getTeamPool()));
     }
     
     private void loadNotes() {
@@ -124,6 +132,7 @@ public class SessionToolController implements Initializable {
         campaignComboBox.getItems().addAll(JsonHandler.readAllCampaigns());
         campaignComboBox.getSelectionModel().select(campaignsIndex);
         sessionComboBox.getSelectionModel().select(sessionIndex);
+        reloadTeamPool();
     }
     
     @FXML
@@ -143,6 +152,23 @@ public class SessionToolController implements Initializable {
         reloadData();
     }
     
+    @FXML
+    public void removeTeam(){
+        var updatedSession = getSelectedSession();
+        updatedSession.reduceTeamPool();
+        savaData();
+        reloadTeamPool();
+    }
+    
+    @FXML
+    public void addTeam(){
+        var updatedSession = getSelectedSession();
+        updatedSession.increaseTeamPool();
+        savaData();
+        reloadTeamPool();
+    }
+    
+    
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         createNoteButton.setOnMouseEntered(_ -> createNoteButton.setStyle(ACTIVE_BUTTON_COLOR));
@@ -156,6 +182,9 @@ public class SessionToolController implements Initializable {
         sessionComboBox.getSelectionModel().selectLast();
        
         sessionComboBox.setVisibleRowCount(20);
+        
+        
+        reloadTeamPool();
         
         
         loadNotes();

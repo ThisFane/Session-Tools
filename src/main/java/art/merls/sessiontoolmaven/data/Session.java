@@ -121,6 +121,8 @@ public class Session {
         return teamPool;
     }
     
+    
+    
     /**
      * Sets the team pool identifier associated with this session.
      *
@@ -128,6 +130,24 @@ public class Session {
      */
     public void setTeamPool(byte teamPool) {
         this.teamPool = teamPool;
+    }
+    
+    /**
+     * Decrements the team pool value associated with the current session by 1.
+     * This method reduces the `teamPool` field, which represents the number of teams
+     * or a similar metric associated with the session.
+     */
+    public void reduceTeamPool() {
+        this.teamPool--;
+    }
+    
+    /**
+     * Increments the team pool value associated with the current session by 1.
+     * This method increases the `teamPool` field, which represents the number of teams
+     * or a similar metric associated with the session.
+     */
+    public void increaseTeamPool() {
+        this.teamPool++;
     }
     
     /**
