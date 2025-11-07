@@ -100,7 +100,7 @@
       </HBox>
       <HBox alignment="CENTER" maxHeight="-Infinity" prefHeight="98.0" prefWidth="602.0">
          <children>
-            <TextField fx:id="noteInputField" minHeight="-Infinity" prefHeight="38.0" prefWidth="523.0" promptText="note content" style="-fx-background-color: #828196;" HBox.hgrow="ALWAYS">
+            <TextField fx:id="noteInputField" minHeight="-Infinity" onAction="#saveNote" prefHeight="38.0" prefWidth="523.0" promptText="note content" style="-fx-background-color: #828196;" HBox.hgrow="ALWAYS">
                <font>
                   <Font name="System Bold" size="12.0" />
                </font></TextField>
