@@ -1,8 +1,6 @@
 package art.merls.sessiontoolmaven.data;
 
-import org.jetbrains.annotations.NotNull;
-import org.json.JSONArray;
-import org.json.JSONObject;
+
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,60 +27,7 @@ public class Campaign {
         this.campaignTags = new ArrayList<>();
     }
     
-    /**
-     * Constructs a new Campaign instance from a JSONObject. The JSON object
-     * must contain "name", "sessions", and "campaignTags" properties. The "name"
-     * property should be a string representing the campaign name. The "sessions"
-     * property should be a JSON array, where each element is a session object.
-     * The "campaignTags" property should be a JSON array, where each element is
-     * a tag object.
-     *
-     * @param jsonObject The JSONObject containing the data for the campaign.
-     *                   It must include "name" (String), "sessions" (JSONArray),
-     *                   and "campaignTags" (JSONArray).
-     * @throws org.json.JSONException if the required fields are missing or invalid.
-     */
-    public Campaign(@NotNull JSONObject jsonObject) {
-        this.name = jsonObject.getString("name");
-        this.sessions = new ArrayList<>();
-        this.campaignTags = new ArrayList<>();
-        var jsonSessions = jsonObject.getJSONArray("sessions");
-        for (int i = 0; i < jsonSessions.length(); i++) {
-            this.sessions.add(new Session(jsonSessions.getJSONObject(i)));
-        }
-        var jsonTags = jsonObject.getJSONArray("campaignTags");
-        for (int i = 0; i < jsonTags.length(); i++) {
-            this.campaignTags.add(new Tag(jsonTags.getJSONObject(i)));
-        }
-    }
-    
-    /**
-     * Converts the current Campaign object to a JSONObject representation.
-     * The serialized JSON object includes the "name" property, a JSONArray
-     * representation of "sessions", and a JSONArray representation of "campaignTags".
-     *
-     * @return A JSONObject containing the serialized data of the Campaign,
-     *         including the "name", "sessions", and "campaignTags" properties.
-     */
-    public @NotNull JSONObject toJson(){
-        var jsonTags = new JSONArray();
-        var jsonSessions = new JSONArray();
-        
-        for(Session session : sessions) {
-            jsonSessions.put(session.toJson());
-        }
-        
-        for(Tag tag : campaignTags) {
-            jsonTags.put(tag.toJson());
-        }
-        
-        JSONObject obj = new JSONObject();
-        
-        obj.put("name", name);
-        obj.put("sessions", jsonSessions);
-        obj.put("campaignTags", jsonTags);
-        return obj;
-    }
+   
     
     /**
      * Retrieves the name of the campaign.

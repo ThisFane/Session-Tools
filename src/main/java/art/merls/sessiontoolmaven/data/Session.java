@@ -1,8 +1,5 @@
 package art.merls.sessiontoolmaven.data;
 
-import org.jetbrains.annotations.NotNull;
-import org.json.JSONArray;
-import org.json.JSONObject;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -36,51 +33,7 @@ public class Session {
         this.time = time;
     }
     
-    /**
-     * Constructs a new Session object using data extracted from the specified JSON object.
-     * The JSON object must contain the keys "time", "teamPool", and "notes" with appropriate data types.
-     *
-     * @param jsonObject The JSONObject containing session data. The JSON object must include:
-     *                   - "time": A string representing the session's timestamp, in ISO-8601 format.
-     *                   - "teamPool": An integer that will be cast to a byte, representing the team pool identifier.
-     *                   - "notes": A JSONArray containing note objects, which will be deserialized into Note instances.
-     * @throws org.json.JSONException if the provided JSON object does not contain the required keys
-     *         or if the data types are invalid.
-     */
-    public Session(@NotNull JSONObject jsonObject) {
-        this.time = LocalDateTime.parse(jsonObject.getString("time"));
-        this.teamPool = (byte) jsonObject.getInt("teamPool");
-        var jsonNotes = jsonObject.getJSONArray("notes");
-        for (int i = 0; i < jsonNotes.length(); i++) {
-            this.notes.add(new Note(jsonNotes.getJSONObject(i)));
-        }
-    }
-    
-    
-    /**
-     * Converts the current Session object to a JSONObject representation.
-     * The resulting JSON object includes the session's timestamp, associated notes,
-     * and the team pool identifier.
-     *
-     * @return A JSONObject containing the serialized data of the Session, including:
-     *         - "time": A string representing the session's timestamp.
-     *         - "notes": A JSONArray containing the serialized Note objects.
-     *         - "teamPool": A byte representing the team pool identifier.
-     */
-    public @NotNull JSONObject toJson(){
-        var jsonNotes = new JSONArray();
-        
-        for(Note note : notes) {
-            jsonNotes.put(note.toJson());
-        }
-        
-        JSONObject obj = new JSONObject();
-        
-        obj.put("time", time.toString());
-        obj.put("notes", jsonNotes);
-        obj.put("teamPool", teamPool);
-        return obj;
-    }
+   
     
     /**
      * Retrieves the list of notes associated with the session.

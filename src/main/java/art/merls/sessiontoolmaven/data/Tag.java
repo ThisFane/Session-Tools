@@ -1,8 +1,8 @@
 package art.merls.sessiontoolmaven.data;
 
 
-import org.jetbrains.annotations.NotNull;
-import org.json.JSONObject;
+
+
 
 
 /**
@@ -26,28 +26,7 @@ public class Tag {
         this.name = name;
     }
     
-    /**
-     * Creates a new Tag instance from a JSONObject.
-     *
-     * @param jsonObject The JSONObject containing the data for the Tag.
-     *                   It must include a "name" property, representing the name of the Tag.
-     * @throws org.json.JSONException if the "name" property is missing or invalid.
-     */
-    public Tag(@NotNull JSONObject jsonObject) {
-        this.name = jsonObject.getString("name");
-    }
-    
-    /**
-     * Converts the current Tag object to a JSONObject representation.
-     *
-     * @return A JSONObject containing the serialized data of the Tag,
-     *         including the "name" property.
-     */
-    public @NotNull JSONObject toJson(){
-        JSONObject obj = new JSONObject();
-        obj.put("name", name);
-        return obj;
-    }
+   
     
     /**
      * Retrieves the name property of the Tag.

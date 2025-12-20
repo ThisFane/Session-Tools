@@ -1,8 +1,6 @@
 package art.merls.sessiontoolmaven.data;
 
-import org.jetbrains.annotations.NotNull;
-import org.json.JSONArray;
-import org.json.JSONObject;
+
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -30,52 +28,7 @@ public class Note {
     }
     
     
-    /**
-     * Constructs a new Note instance from a specified JSONObject.
-     * The JSONObject must contain a "time" property formatted as a valid
-     * LocalDateTime string, a "contentText" property as a String,
-     * and a "noteTags" property as a JSONArray of tag objects.
-     *
-     * @param jsonObject The JSON object containing the data for initializing the Note.
-     *                   It requires the following keys:
-     *                   - "time": A string representing the timestamp in LocalDateTime format.
-     *                   - "contentText": A string representing the content of the note.
-     *                   - "noteTags": A JSONArray containing tag data as JSON objects.
-     * @throws org.json.JSONException if any required key is missing or invalid.
-     */
-    public Note(@NotNull JSONObject jsonObject) {
-        this.time = LocalDateTime.parse(jsonObject.getString("time"));
-        this.content = jsonObject.getString("contentText");
-        var jsonTags = jsonObject.getJSONArray("noteTags");
-        for (int i = 0; i < jsonTags.length(); i++) {
-            this.noteTags.add(new Tag(jsonTags.getJSONObject(i)));
-        }
-    }
-    
-    /**
-     * Converts the current Note object to a JSONObject representation.
-     * The resulting JSON object includes the timestamp, content text,
-     * and serialized tags associated with the Note.
-     *
-     * @return A JSONObject containing the serialized data of the Note, including:
-     *         - "time": A string representing the timestamp of the Note.
-     *         - "contentText": A string for the content of the Note.
-     *         - "noteTags": A JSONArray of serialized Tag objects.
-     */
-    public @NotNull JSONObject toJson(){
-        var jsonTags = new JSONArray();
-       
-        for(Tag tag : noteTags) {
-            jsonTags.put(tag.toJson());
-        }
-        
-        JSONObject obj = new JSONObject();
-        
-        obj.put("time", time.toString());
-        obj.put("contentText", content);
-        obj.put("noteTags", jsonTags);
-        return obj;
-    }
+
     
     /**
      * Retrieves the time associated with the Note.

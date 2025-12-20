@@ -16,11 +16,13 @@ import java.io.IOException;
 import java.net.URL;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 
 public class SessionToolLauncher extends Application{
     private Button button;
     private CheckBox box;
     private TextField text;
+    
     
     public static void main(String[] args){
         //TODO add a test for saving with temp values to test it
@@ -45,23 +47,12 @@ public class SessionToolLauncher extends Application{
         session.addNote("Test Note und so hallo viel text blablabla");
         session.addNote("Test Na");
         
-        var json = campaign.toJson();
-        var json2 = campaign2.toJson();
+   
         
         //System.out.println(json.toString(4));
         
         
-        var success = JsonHandler.createJson(campaign);
-        var success2 = JsonHandler.createJson(campaign2);
         
-        //var readCampaign = JsonHandler.readJson("Test Campaign");
-        //System.out.println(readCampaign.toJson().toString(4));
-        
-        
-        var namesList = JsonHandler.getCampaignNames();
-        for (var name : namesList) {
-            System.out.println(name);
-        }
         
         
         launch(args);
@@ -104,6 +95,9 @@ public class SessionToolLauncher extends Application{
         stage.show();*/
         
     }
+    
+    
+ 
     
    
 }
