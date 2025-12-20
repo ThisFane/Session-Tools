@@ -1,6 +1,7 @@
 package art.merls.sessiontoolmaven;
 
 import art.merls.sessiontoolmaven.data.Campaign;
+import art.merls.sessiontoolmaven.data.Tag;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
@@ -8,12 +9,15 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.ResourceBundle;
 
 public class CreateCampaignDialogController implements Initializable {
     
     private SessionToolController parentController;
-
+    private List<String> tags;
 
     @FXML
     private Button createCampaignButton;
@@ -21,18 +25,26 @@ public class CreateCampaignDialogController implements Initializable {
     @FXML
     private TextField campaignNameInput;
     
+    @FXML
+    private TextField tagInput;
+    
 
     @FXML
     public void createCampaign() {
         String name = campaignNameInput.getText();
+        parentController = (SessionToolController) createCampaignButton.getScene().getWindow().getUserData();
+        
         if (name == null || name.trim().isEmpty()) {
             return;
         }
 
-        parentController = (SessionToolController) createCampaignButton.getScene().getWindow().getUserData();
         
         if (parentController != null) {
             var campaign = new Campaign(name);
+            
+            campaign.setTagsFromString(tags);
+            
+            
             parentController.addCampaign(campaign);
             
             Stage stage = (Stage) createCampaignButton.getScene().getWindow();
@@ -42,10 +54,15 @@ public class CreateCampaignDialogController implements Initializable {
         }
     }
     
-    
+    @FXML
+    public void onTagInputChange() {
+        if (tagInput == null) return;
+        tags.clear();
+        tags.addAll(Arrays.stream(tagInput.getText().split("\\s+")).toList());
+    }
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-    
+        tags = new ArrayList<>();
     }
 }

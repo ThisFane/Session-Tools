@@ -109,6 +109,15 @@ public class Campaign {
         campaignTags.add(new Tag(newTag));
     }
     
+    public void setTagsFromString(List<String> tags) {
+        if (tags == null) return;
+        tags.forEach(tag -> this.campaignTags.add(new Tag(tag)));
+    }
+    
+    public void setTags(List<Tag> tags) {
+        this.campaignTags = tags;
+    }
+    
     /**
      * Removes the specified caption tag from the campaign's list of tags.
      *

@@ -15,6 +15,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.text.Text;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
@@ -51,6 +52,9 @@ public class SessionToolController implements Initializable {
 
     @FXML
     private TextArea teamPool;
+    
+    @FXML
+    private Text tagText;
 
     private static final String IDLE_BUTTON_COLOR = "-fx-background-color: #a63ca0;";
     private static final String ACTIVE_BUTTON_COLOR = "-fx-background-color: #cf8acb;";
@@ -101,9 +105,22 @@ public class SessionToolController implements Initializable {
         });
         
         sessionComboBox.getSelectionModel().selectLast();
+        
+        loadTags();
+        
     }
     
-
+    private void loadTags() {
+        if (campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags() != null) {
+            List<String> tags = new ArrayList<>();
+            for (var tat :campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags()){
+                tags.add("#" + tat.getName());
+            }
+            tagText.setText(tags.toString().replace("[", "").replace("]", ""));
+        }
+    }
+    
+    
     public void onSessionSelection(){
         noteListView.getItems().clear();
         if(campaignComboBox == null) return;
@@ -157,7 +174,9 @@ public class SessionToolController implements Initializable {
             noteListView.getItems().clear();
             return;
         }
-
+        
+        loadTags();
+        
         noteListView.getItems().clear();
         loadNotes();
         reloadTeamPool();
@@ -219,7 +238,7 @@ public class SessionToolController implements Initializable {
                 return null;
             }
         });
-    
+        
    
         if (!campaignComboBox.getItems().isEmpty()) {
             campaignComboBox.getSelectionModel().selectFirst();
@@ -303,20 +322,20 @@ public class SessionToolController implements Initializable {
         if (campaign == null) return;
         campaignComboBox.getItems().add(campaign);
         campaignComboBox.getSelectionModel().select(campaign);
+        save();
     }
     
     
     public void save(){
         var gson = new GsonBuilder()
-                .registerTypeAdapter(LocalDateTime.class, (com.google.gson.JsonSerializer<LocalDateTime>) (src, typeOfSrc, context) ->
-                        new com.google.gson.JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)))
+                .registerTypeAdapter(LocalDateTime.class, (com.google.gson.JsonSerializer<LocalDateTime>)
+                                                                  (src, typeOfSrc, context) -> new com.google.gson.JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)))
                 .setPrettyPrinting()
                 .create();
 
-        try (var writer = new FileWriter("campaign/data.json")) {
+        try (var writer = new FileWriter("campaign/gson/data.json")) {
             var data = campaignComboBox.getItems();
             gson.toJson(data, writer);
-            System.out.println("Data saved successfully.");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -329,7 +348,7 @@ public class SessionToolController implements Initializable {
                                                                                                                                LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME))
                            .create();
         
-        var filePath = Paths.get("campaign/data.json");
+        var filePath = Paths.get("campaign/gson/data.json");
         if (!Files.exists(filePath)) {
             System.out.println("No save file found.");
             return;
@@ -347,5 +366,7 @@ public class SessionToolController implements Initializable {
             System.err.println("Error loading data: " + e.getMessage());
         }
     }
+    
+    
     
 }

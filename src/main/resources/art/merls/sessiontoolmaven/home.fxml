@@ -113,6 +113,17 @@
             <Insets left="20.0" right="20.0" />
          </VBox.margin>
       </HBox>
+      <VBox>
+         <VBox.margin>
+            <Insets left="20.0" right="20.0" />
+         </VBox.margin>
+         <children>
+            <Text fx:id="tagText" strokeType="OUTSIDE" strokeWidth="0.0" textOrigin="CENTER" />
+         </children>
+         <padding>
+            <Insets bottom="10.0" />
+         </padding>
+      </VBox>
       <ListView fx:id="noteListView" prefHeight="249.0" prefWidth="562.0" VBox.vgrow="ALWAYS">
          <VBox.margin>
             <Insets bottom="20.0" left="20.0" right="20.0" />
