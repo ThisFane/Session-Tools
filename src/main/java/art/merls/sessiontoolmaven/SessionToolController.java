@@ -313,7 +313,7 @@ public class SessionToolController implements Initializable {
                 .setPrettyPrinting()
                 .create();
 
-        try (var writer = new FileWriter("src/main/resources/data.json")) {
+        try (var writer = new FileWriter("campaign/data.json")) {
             var data = campaignComboBox.getItems();
             gson.toJson(data, writer);
             System.out.println("Data saved successfully.");
@@ -329,7 +329,7 @@ public class SessionToolController implements Initializable {
                                                                                                                                LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME))
                            .create();
         
-        var filePath = Paths.get("src/main/resources/data.json");
+        var filePath = Paths.get("campaign/data.json");
         if (!Files.exists(filePath)) {
             System.out.println("No save file found.");
             return;
