@@ -130,14 +130,11 @@ public class SessionToolController implements Initializable {
         Campaign selectedCampaign = getSelectedCampaign();
         if (selectedCampaign == null) return;
 
-        // Create a new session and add it to the data model
         Session newSession = new Session();
         selectedCampaign.addSession(newSession);
         
-        // Refresh the UI to show the new session
         reloadData();
         
-        // Select the new session
         sessionComboBox.getSelectionModel().select(newSession);
     }
     
@@ -147,14 +144,11 @@ public class SessionToolController implements Initializable {
         var selectedCampaign = getSelectedCampaign();
         if (selectedCampaign == null) return;
     
-        // Capture the current selection to restore it later
         var currentSession = getSelectedSession();
 
-        // Update the session list
-        sessionComboBox.getItems().clear(); // MUST clear to avoid duplicates
+        sessionComboBox.getItems().clear();
         sessionComboBox.getItems().addAll(selectedCampaign.getSessions());
         
-        // Restore selection if it still exists in the new list
         if (currentSession != null && sessionComboBox.getItems().contains(currentSession)) {
             sessionComboBox.getSelectionModel().select(currentSession);
         }
@@ -164,7 +158,6 @@ public class SessionToolController implements Initializable {
             return;
         }
 
-        // Update the notes list
         noteListView.getItems().clear();
         loadNotes();
         reloadTeamPool();
@@ -177,30 +170,23 @@ public class SessionToolController implements Initializable {
         var updatedSession = getSelectedSession();
         updatedSession.addNote(noteInputField.getText());
         
-        savaData();
-        
+        reloadData();
         noteInputField.clear();
     }
     
-    private void savaData() {
-        var updatedCampaign = getSelectedCampaign();
-        reloadData();
-    }
-    
+ 
     @FXML
     public void removeTeam(){
         var updatedSession = getSelectedSession();
         updatedSession.reduceTeamPool();
-        savaData();
-        reloadTeamPool();
+        reloadData();
     }
     
     @FXML
     public void addTeam(){
         var updatedSession = getSelectedSession();
         updatedSession.increaseTeamPool();
-        savaData();
-        reloadTeamPool();
+        reloadData();
     }
     
     
