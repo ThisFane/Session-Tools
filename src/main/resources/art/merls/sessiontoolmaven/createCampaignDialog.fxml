@@ -56,7 +56,7 @@
             </HBox>
             <HBox prefHeight="100.0" prefWidth="200.0">
                <children>
-                  <TextField fx:id="tagInput" minHeight="-Infinity" onKeyPressed="#onTagInputChange" prefHeight="38.0" prefWidth="320.0" style="-fx-background-color: #828196;" HBox.hgrow="ALWAYS">
+                  <TextField fx:id="tagInput" minHeight="-Infinity" onInputMethodTextChanged="#onTagInputChange" onKeyPressed="#onTagInputChange" onKeyReleased="#onTagInputChange" onKeyTyped="#onTagInputChange" prefHeight="38.0" prefWidth="320.0" style="-fx-background-color: #828196;" HBox.hgrow="ALWAYS">
                      <font>
                         <Font name="System Bold" size="12.0" />
                      </font>

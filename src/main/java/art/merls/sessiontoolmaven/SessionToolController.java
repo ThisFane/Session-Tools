@@ -8,14 +8,17 @@ import com.google.gson.GsonBuilder;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.fxml.JavaFXBuilderFactory;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.*;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.paint.Color;
+import javafx.scene.text.FontPosture;
 import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
@@ -135,9 +138,14 @@ public class SessionToolController implements Initializable {
     }
     
     private void loadNotes() {
+        if (getSelectedSession() == null) return;
         var notes = getSelectedSession().getNotes();
         for(Note note : notes) {
-            noteListView.getItems().addAll(note.getTimeAsString() + " - " + note.getContent());
+            List<String> tags = new ArrayList<>();
+            for (var tat : note.getTags()){
+                tags.add("#" + tat.getName());
+            }
+            noteListView.getItems().addAll(note.getTimeAsString() + " - " + note.getContent() + "\n" + tags.toString().replace("[", "").replace("]", ""));
         }
     }
     
@@ -215,6 +223,31 @@ public class SessionToolController implements Initializable {
         createNoteButton.setOnMouseEntered(_ -> createNoteButton.setStyle(ACTIVE_BUTTON_COLOR));
         createNoteButton.setOnMouseExited(_ -> createNoteButton.setStyle(IDLE_BUTTON_COLOR));
         
+        noteListView.setCellFactory(column -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                    setText(null);
+                } else {
+                    String[] parts = item.split("\n");
+                    Text mainText = new Text(parts[0] + (parts.length > 1 ? "\n" : ""));
+                    
+                    TextFlow flow = new TextFlow(mainText);
+                    if (parts.length > 1) {
+                        Text tagsPart = new Text(parts[1]);
+                        tagsPart.setFont(javafx.scene.text.Font.font(tagsPart.getFont().getFamily(), FontPosture.ITALIC, tagsPart.getFont().getSize()));
+                        tagsPart.setFill(Color.gray(0.5));
+                        flow.getChildren().add(tagsPart);
+                    }
+                    setGraphic(flow);
+                    setText(null);
+                }
+            }
+        });
+        
+        
         sessionComboBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(Session session) {
@@ -252,6 +285,7 @@ public class SessionToolController implements Initializable {
         sessionComboBox.setVisibleRowCount(20);
         reloadTeamPool();
         loadNotes();
+        loadTags();
     }
     
     @FXML
