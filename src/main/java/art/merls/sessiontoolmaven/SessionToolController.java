@@ -276,11 +276,7 @@ public class SessionToolController implements Initializable {
     }
     
     private void onNoteInputChanged(@NotNull String newValue) {
-        if (newValue.isEmpty()){
-            createNoteButton.setDisable(true);
-        } else {
-            createNoteButton.setDisable(false);
-        }
+        createNoteButton.setDisable(newValue.isEmpty());
         
         UnaryOperator<TextFormatter.Change> filter = change -> {
             String newText = change.getControlNewText();
