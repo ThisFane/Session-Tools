@@ -57,6 +57,10 @@ public class Note {
         return noteTags;
     }
     
+    public List<String> getTagsAsString() {
+        return noteTags.stream().map(Tag::getName).toList();
+    }
+    
     /**
      * Adds a Tag object to the list of tags associated with the note.
      *

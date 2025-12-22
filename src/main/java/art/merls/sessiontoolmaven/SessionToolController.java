@@ -1,20 +1,21 @@
 package art.merls.sessiontoolmaven;
 
 import art.merls.sessiontoolmaven.data.Campaign;
-import art.merls.sessiontoolmaven.data.DataComponentSerializer;
 import art.merls.sessiontoolmaven.data.Note;
 import art.merls.sessiontoolmaven.data.Session;
 import com.google.gson.GsonBuilder;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.fxml.JavaFXBuilderFactory;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.FontPosture;
 import javafx.scene.text.Text;
@@ -23,8 +24,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import org.jetbrains.annotations.NotNull;
-import java.awt.*;
-import java.io.File;
+
 import java.io.FileWriter;
 import java.io.IOException;
 import java.net.URL;
@@ -35,6 +35,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+
+import static javafx.scene.control.PopupControl.USE_COMPUTED_SIZE;
 
 public class SessionToolController implements Initializable {
 
@@ -49,15 +51,20 @@ public class SessionToolController implements Initializable {
 
     @FXML
     private ComboBox<Session> sessionComboBox;
-
-    @FXML
-    private ListView<String> noteListView;
+    
 
     @FXML
     private TextArea teamPool;
     
     @FXML
     private Text tagText;
+    
+    @FXML
+    private VBox noteAnchor;
+    
+    @FXML
+    private HBox teamPoolBox;
+    
 
     private static final String IDLE_BUTTON_COLOR = "-fx-background-color: #a63ca0;";
     private static final String ACTIVE_BUTTON_COLOR = "-fx-background-color: #cf8acb;";
@@ -109,8 +116,7 @@ public class SessionToolController implements Initializable {
         
         sessionComboBox.getSelectionModel().selectLast();
         
-        loadTags();
-        
+        reloadData();
     }
     
     private void loadTags() {
@@ -125,11 +131,9 @@ public class SessionToolController implements Initializable {
     
     
     public void onSessionSelection(){
-        noteListView.getItems().clear();
         if(campaignComboBox == null) return;
         if (getSelectedSession() == null) return;
-        loadNotes();
-        reloadTeamPool();
+        reloadData();
     }
     
     private void reloadTeamPool() {
@@ -140,12 +144,10 @@ public class SessionToolController implements Initializable {
     private void loadNotes() {
         if (getSelectedSession() == null) return;
         var notes = getSelectedSession().getNotes();
+        noteAnchor.getChildren().clear();
         for(Note note : notes) {
             List<String> tags = new ArrayList<>();
-            for (var tat : note.getTags()){
-                tags.add("#" + tat.getName());
-            }
-            noteListView.getItems().addAll(note.getTimeAsString() + " - " + note.getContent() + "\n" + tags.toString().replace("[", "").replace("]", ""));
+            new NoteBox<>(note.getContent(), note.getTimeAsString(), tags, noteAnchor);
         }
     }
     
@@ -170,25 +172,35 @@ public class SessionToolController implements Initializable {
         if (selectedCampaign == null) return;
     
         var currentSession = getSelectedSession();
-
-        sessionComboBox.getItems().clear();
-        sessionComboBox.getItems().addAll(selectedCampaign.getSessions());
+        
+        sessionComboBox.getSelectionModel().clearSelection();
+        sessionComboBox.getItems().setAll(selectedCampaign.getSessions());
         
         if (currentSession != null && sessionComboBox.getItems().contains(currentSession)) {
             sessionComboBox.getSelectionModel().select(currentSession);
         }
-
-        if (getSelectedSession() == null) {
-            noteListView.getItems().clear();
-            return;
-        }
+        
+        
         
         loadTags();
-        
-        noteListView.getItems().clear();
         loadNotes();
         reloadTeamPool();
         save();
+    }
+    
+    @FXML
+    private void onToggleTeamPool(){
+        boolean isVisible = !teamPoolBox.isVisible();
+        
+        teamPoolBox.setVisible(isVisible);
+        
+        teamPoolBox.setManaged(isVisible);
+        
+        if (isVisible) {
+            teamPoolBox.setMaxHeight(Double.MAX_VALUE);
+        } else {
+            teamPoolBox.setMaxHeight(0);
+        }
     }
     
     @FXML
@@ -223,29 +235,6 @@ public class SessionToolController implements Initializable {
         createNoteButton.setOnMouseEntered(_ -> createNoteButton.setStyle(ACTIVE_BUTTON_COLOR));
         createNoteButton.setOnMouseExited(_ -> createNoteButton.setStyle(IDLE_BUTTON_COLOR));
         
-        noteListView.setCellFactory(column -> new ListCell<>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setGraphic(null);
-                    setText(null);
-                } else {
-                    String[] parts = item.split("\n");
-                    Text mainText = new Text(parts[0] + (parts.length > 1 ? "\n" : ""));
-                    
-                    TextFlow flow = new TextFlow(mainText);
-                    if (parts.length > 1) {
-                        Text tagsPart = new Text(parts[1]);
-                        tagsPart.setFont(javafx.scene.text.Font.font(tagsPart.getFont().getFamily(), FontPosture.ITALIC, tagsPart.getFont().getSize()));
-                        tagsPart.setFill(Color.gray(0.5));
-                        flow.getChildren().add(tagsPart);
-                    }
-                    setGraphic(flow);
-                    setText(null);
-                }
-            }
-        });
         
         
         sessionComboBox.setConverter(new StringConverter<>() {
@@ -283,10 +272,9 @@ public class SessionToolController implements Initializable {
         }
        
         sessionComboBox.setVisibleRowCount(20);
-        reloadTeamPool();
-        loadNotes();
-        loadTags();
+        reloadData();
     }
+    
     
     @FXML
     public void openDataFolder(){
@@ -400,7 +388,6 @@ public class SessionToolController implements Initializable {
             System.err.println("Error loading data: " + e.getMessage());
         }
     }
-    
     
     
 }
