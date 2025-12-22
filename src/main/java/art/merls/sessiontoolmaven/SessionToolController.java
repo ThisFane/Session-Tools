@@ -368,10 +368,10 @@ public class SessionToolController implements Initializable {
     
     
     public void save(){
-        Path path = Paths.get("campaign/gson");
+        Path path = Paths.get("campaign/gson/");
         if (!Files.exists(path)) {
             try {
-                Files.createDirectory(path);
+                Files.createDirectories(path);
             } catch (IOException e) {
                 e.printStackTrace();
             }
