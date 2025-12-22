@@ -24,6 +24,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -176,11 +177,11 @@ public class SessionToolController implements Initializable {
         loadTags();
         loadNotes();
         reloadTeamPool();
+        updateTeamPoolVisibility();
         save();
-        reloadTeamPoolBox();
     }
     
-    private void reloadTeamPoolBox(){
+    private void updateTeamPoolVisibility(){
         boolean isVisible = getSelectedCampaign().isTeamVisible();
         
         teamPoolBox.setVisible(isVisible);
@@ -336,6 +337,14 @@ public class SessionToolController implements Initializable {
     
     
     public void save(){
+        Path path = Paths.get("campaign/gson");
+        if (!Files.exists(path)) {
+            try {
+                Files.createDirectory(path);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
         var gson = new GsonBuilder()
                 .registerTypeAdapter(LocalDateTime.class, (com.google.gson.JsonSerializer<LocalDateTime>)
                                                                   (src, typeOfSrc, context) -> new com.google.gson.JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)))

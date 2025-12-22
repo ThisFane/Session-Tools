@@ -7,6 +7,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
@@ -14,6 +15,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
+import static javafx.scene.Node.BASELINE_OFFSET_SAME_AS_HEIGHT;
 
 public class NoteBox<T extends Pane> {
     private Note note;
@@ -45,6 +48,9 @@ public class NoteBox<T extends Pane> {
         Label noteText = new Label(noteContent);
         noteText.setStyle("-fx-font-size: 14px;");
         noteText.setWrapText(true);
+        VBox.setVgrow(noteText, Priority.ALWAYS);
+        
+        noteText.setMinHeight(BASELINE_OFFSET_SAME_AS_HEIGHT);
         
         container.getChildren().addAll(noteText, createMetaBox(parent));
         parent.getChildren().add(container);
@@ -140,7 +146,12 @@ public class NoteBox<T extends Pane> {
     
     private void onContentChanged(){
         this.symbolCount.setText(textArea.getText().length() + "/500");
+        if(textArea.getText().length() > 500) {
+            //textArea.setTextFormatter(new TextFormatter<>(filter));
+        }
     }
+    
+    
     
     
 }
