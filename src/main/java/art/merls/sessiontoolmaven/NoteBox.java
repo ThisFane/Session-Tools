@@ -1,78 +1,130 @@
 package art.merls.sessiontoolmaven;
 
+import art.merls.sessiontoolmaven.data.Note;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
-import javafx.scene.text.Text;
+import javafx.scene.paint.Color;
+import javafx.stage.Popup;
+import javafx.stage.PopupWindow;
+import javafx.stage.Stage;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 public class NoteBox<T extends Pane> {
-    private String note = "";
+    private Note note;
+    private String noteContent = "";
     private String time = LocalDateTime.MIN.toString();
     private List<String> tags;
+    private SessionToolController sessionToolController;
     
-    public NoteBox(String note, String time, List<String> tags, T parant) {
+    public NoteBox(@NotNull Note note, T parant, SessionToolController controller) {
         this.note = note;
-        this.time = time;
-        this.tags = tags;
+        this.noteContent = note.getContent();
+        this.time = note.getTimeAsString();
+        this.tags = note.getTagsAsString();
         createNoteBox(parant);
+        sessionToolController = controller;
     }
     
     
-    public void createNoteBox(T parent) {
+    
+    public void createNoteBox(@NotNull T parent) {
         VBox container = new VBox(6);
         container.setPadding(new Insets(8, 12, 8, 12));
-        container.setMaxWidth(700);
-        container.setStyle("-fx-background-color: rgb(190, 190, 190);");
-        
-        Label noteText = new Label(note);
+        container.setMaxWidth(Double.MAX_VALUE);
+        container.setStyle("-fx-background-color: rgb(40, 40, 40);");
+        VBox.setVgrow(container, Priority.ALWAYS);
+        Label noteText = new Label(noteContent);
+        noteText.setStyle("-fx-font-size: 14px;");
         noteText.setWrapText(true);
         
-        container.getChildren().addAll(noteText, createMetaBox());
+        container.getChildren().addAll(noteText, createMetaBox(parent));
         parent.getChildren().add(container);
     }
     
-    private HBox createMetaBox() {
+    private @NotNull HBox createMetaBox(T parent) {
         HBox metaBox = new HBox(10);
-        metaBox.setAlignment(Pos.CENTER_LEFT);
+        metaBox.setAlignment(Pos.BASELINE_CENTER);
+        
+        metaBox.setMaxWidth(Double.MAX_VALUE);
         
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         
+        
         Label timestampLabel = new Label(time);
         timestampLabel.setStyle("-fx-font-size: 10px;");
         
-        metaBox.getChildren().addAll(createTagsFlow(), spacer, timestampLabel, createEditButton(),createDeleteButton());
+        metaBox.getChildren().addAll(createTagsFlow(), spacer, timestampLabel, createEditButton(parent) ,createDeleteButton());
         return metaBox;
     }
     
-    private FlowPane createTagsFlow() {
+    private @NotNull FlowPane createTagsFlow() {
         FlowPane tagsFlow = new FlowPane(5, 5);
         for (String tag : tags) {
             Label tagLabel = new Label("#" + tag);
-            tagLabel.setStyle("-fx-padding: 2 6 2 6; -fx-font-size: 10px;");
+            tagLabel.setStyle("-fx-padding: 12 0 6 0; -fx-font-size: 10px; -fx-font-style: italic;");
+            tagLabel.setTextFill(Color.rgb(90, 90, 90));
             tagsFlow.getChildren().add(tagLabel);
         }
         return tagsFlow;
     }
     
-    private Button createDeleteButton() {
+    private @NotNull Button createDeleteButton() {
         Button deleteButton = new Button("\uD83D\uDDD1");
         deleteButton.setStyle("-fx-background-color: transparent; -fx-font-size: 16px; -fx-cursor: hand; -fx-padding: 0 5 0 5;");
-        deleteButton.setOnAction(e -> System.out.println("Delete button clicked"));
+        deleteButton.setOnAction(e -> removeNote(this.note));
         return deleteButton;
     }
     
-    private Button createEditButton() {
+    private @NotNull Button createEditButton(T parent) {
         Button editButton = new Button("✎");
         editButton.setStyle("-fx-background-color: transparent; -fx-font-size: 16px; -fx-cursor: hand; -fx-padding: 0 5 0 5;");
-        editButton.setOnAction(e -> System.out.println("Edit button clicked"));
+        editButton.setOnAction(e -> editNote(parent));
         return editButton;
     }
     
+    private void removeNote(Note note) {
+        sessionToolController.getSelectedSession().removeNote(note);
+        sessionToolController.reloadData();
+    }
+    
+    private void editNote(T parent) {
+        Stage stage = new Stage();
+        var layout= setUpEditWindow(stage);
+        Scene scene = new Scene(layout);
+        stage.setWidth(400);
+        stage.setHeight(200);
+        stage.setTitle("Edit Note");
+        scene.getStylesheets().add(getClass().getResource("flat.css").toExternalForm());
+        stage.initOwner(parent.getScene().getWindow());
+        stage.setScene(scene);
+        stage.show();
+    }
+    
+    private VBox setUpEditWindow(Stage stage) {
+        VBox root = new VBox(10);
+        root.setPadding(new Insets(15));
+        
+        Label label = new Label("Edit Note Content:");
+        javafx.scene.control.TextArea textArea = new javafx.scene.control.TextArea(noteContent);
+        textArea.setWrapText(true);
+        
+        Button saveButton = new Button("Save Changes");
+        saveButton.setOnAction(e -> {
+            note.updateContent(textArea.getText());
+            sessionToolController.reloadData();
+            stage.close();
+        });
+        
+        root.getChildren().addAll(label, textArea, saveButton);
+        return root;
+    }
     
 }

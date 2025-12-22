@@ -61,6 +61,11 @@ public class Note {
         return noteTags.stream().map(Tag::getName).toList();
     }
     
+    public void updateContent(String newContent) {
+        this.content = newContent;
+    }
+    
+    
     /**
      * Adds a Tag object to the list of tags associated with the note.
      *

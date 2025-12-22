@@ -58,9 +58,7 @@ public class SessionToolController implements Initializable {
     @FXML
     private HBox teamPoolBox;
     
-
-    private static final String IDLE_BUTTON_COLOR = "-fx-background-color: #a63ca0;";
-    private static final String ACTIVE_BUTTON_COLOR = "-fx-background-color: #cf8acb;";
+    
     
     public void close(){
        System.exit(0);
@@ -139,8 +137,7 @@ public class SessionToolController implements Initializable {
         var notes = getSelectedSession().getNotes();
         noteAnchor.getChildren().clear();
         for(Note note : notes) {
-            List<String> tags = new ArrayList<>();
-            new NoteBox<>(note.getContent(), note.getTimeAsString(), tags, noteAnchor);
+            new NoteBox<>(note, noteAnchor, this);
         }
     }
     
@@ -232,8 +229,6 @@ public class SessionToolController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         load();
-        createNoteButton.setOnMouseEntered(_ -> createNoteButton.setStyle(ACTIVE_BUTTON_COLOR));
-        createNoteButton.setOnMouseExited(_ -> createNoteButton.setStyle(IDLE_BUTTON_COLOR));
         
         
         
@@ -295,7 +290,7 @@ public class SessionToolController implements Initializable {
      *
      * @return The selected Session object from the sessionComboBox, or null if no session is selected.
      */
-    private Session getSelectedSession() {
+    public Session getSelectedSession() {
         return sessionComboBox.getSelectionModel().getSelectedItem();
     }
     

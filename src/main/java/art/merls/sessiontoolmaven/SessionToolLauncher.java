@@ -36,6 +36,12 @@ public class SessionToolLauncher extends Application{
         Parent root = fxmlLoader.load();
         var scene = new Scene(root);
         
+        scene.getStylesheets().add(getClass().getResource("flat.css").toExternalForm());
+        
+        stage.setMinHeight(450);
+        stage.setMinWidth(500);
+        
+        
         stage.setScene(scene);
         stage.show();
         

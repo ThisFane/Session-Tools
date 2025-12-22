@@ -1,0 +1,195 @@
+/* =========================
+   Root
+   ========================= */
+.root {
+    -fx-font-family: "Segoe UI", "Inter", "Arial";
+    -fx-font-size: 12px;
+
+    -fx-base: #1e1e1e;
+    -fx-background-color: #1e1e1e;
+    -fx-text-fill: white;
+}
+
+/* =========================
+   Labels
+   ========================= */
+.label {
+    -fx-text-fill: white;
+}
+
+/* =========================
+   Buttons (purple)
+   ========================= */
+.button {
+    -fx-background-color: #7b3fe4; /* purple */
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-border-color: transparent;
+    -fx-text-fill: white; /* text white */
+    -fx-font-weight: bold;
+}
+
+.button:hover {
+    -fx-background-color: #652dc1; /* darker purple */
+}
+
+.button:pressed {
+    -fx-background-color: #501b99; /* even darker purple */
+}
+
+/* =========================
+   Text Fields / Areas
+   ========================= */
+.text-field,
+.text-area {
+    -fx-background-color: #2b2b2b;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-border-color: #555;
+    -fx-text-fill: white;
+}
+
+.text-field:focused,
+.text-area:focused {
+    -fx-border-color: #7b3fe4; /* purple border on focus */
+}
+
+/* =========================
+   CheckBox / RadioButton
+   ========================= */
+.check-box,
+.radio-button {
+    -fx-text-fill: white;
+}
+
+.check-box .box,
+.radio-button .radio {
+    -fx-background-color: #2b2b2b;
+    -fx-border-color: #555;
+    -fx-border-radius: 0;
+}
+
+.check-box:selected .mark,
+.radio-button:selected .dot {
+    -fx-background-color: #7b3fe4;
+}
+
+/* =========================
+   ComboBox
+   ========================= */
+.combo-box {
+    -fx-background-color: #2b2b2b;
+    -fx-border-color: #555;
+    -fx-border-radius: 0;
+    -fx-text-fill: white;
+}
+
+.combo-box:hover {
+    -fx-border-color: #777;
+}
+
+/* =========================
+   ScrollBars
+   ========================= */
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #555;
+    -fx-background-radius: 0;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #777;
+}
+
+/* =========================
+   Tables
+   ========================= */
+.table-view {
+    -fx-background-color: #2b2b2b;
+    -fx-border-color: #555;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #333;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #7b3fe4; /* purple selected */
+}
+
+.table-row-cell .text,
+.table-row-cell:selected .text {
+    -fx-fill: white;
+}
+
+/* =========================
+   MenuBar – dark mode, no line
+   ========================= */
+.menu-bar {
+    -fx-background-color: #2b2b2b;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.menu-bar:focused {
+    -fx-background-color: #2b2b2b;
+}
+
+.menu-bar .menu {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+}
+
+.menu-bar .menu:hover,
+.menu-bar .menu:showing {
+    -fx-background-color: #3a3a3a;
+}
+
+.menu-bar .menu:focused {
+    -fx-background-color: transparent;
+}
+
+/* Popup menu */
+.context-menu {
+    -fx-background-color: #2b2b2b;
+    -fx-border-color: #555;
+}
+
+.menu-item {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+}
+
+.menu-item:focused {
+    -fx-background-color: #3a3a3a;
+}
+
+/* =========================
+   Kill ALL focus glow
+   ========================= */
+*:focused,
+*:focus-visible {
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.control {
+    -fx-effect: null;
+}
+
+/* Optional: scrollbars thinner for dark theme */
+.scroll-bar:vertical, .scroll-bar:horizontal {
+    -fx-pref-width: 8px;
+    -fx-pref-height: 8px;
+}
+
+
+#addTeam, #removeTeam{
+    -fx-font-size: 12px;
+    -fx-padding: 0 0 0 0;
+    -fx-alignment: center;
+}
+
