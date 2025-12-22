@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 import static javafx.scene.Node.BASELINE_OFFSET_SAME_AS_HEIGHT;
 
@@ -145,7 +146,29 @@ public class NoteBox<T extends Pane> {
     private void onContentChanged(){
         this.symbolCount.setText(textArea.getText().length() + "/500");
         if(textArea.getText().length() > 500) {
-            //textArea.setTextFormatter(new TextFormatter<>(filter));
+            
+            UnaryOperator<TextFormatter.Change> filter = change -> {
+                String newText = change.getControlNewText();
+                
+                if (newText.length() <= 500) {
+                    return change;
+                }
+                
+                int allowed = 500 - (change.getControlText().length()
+                                             - (change.getRangeEnd() - change.getRangeStart()));
+                
+                if (allowed <= 0) {
+                    return null;
+                }
+                
+                String trimmed = change.getText().substring(0, allowed);
+                change.setText(trimmed);
+                change.setRange(change.getRangeStart(), change.getRangeEnd());
+                
+                return change;
+            };
+            
+            textArea.setTextFormatter(new TextFormatter<>(filter));
         }
     }
     

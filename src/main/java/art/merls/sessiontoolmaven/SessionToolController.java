@@ -31,6 +31,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.function.UnaryOperator;
 
 public class SessionToolController implements Initializable {
 
@@ -232,6 +233,9 @@ public class SessionToolController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         load();
         
+        createNoteButton.setDisable(true);
+        
+        noteInputField.textProperty().addListener((observable, oldValue, newValue) -> onNoteInputChanged(newValue));
         
         sessionComboBox.setConverter(new StringConverter<>() {
             @Override
@@ -269,6 +273,37 @@ public class SessionToolController implements Initializable {
        
         sessionComboBox.setVisibleRowCount(20);
         reloadData();
+    }
+    
+    private void onNoteInputChanged(@NotNull String newValue) {
+        if (newValue.isEmpty()){
+            createNoteButton.setDisable(true);
+        } else {
+            createNoteButton.setDisable(false);
+        }
+        
+        UnaryOperator<TextFormatter.Change> filter = change -> {
+            String newText = change.getControlNewText();
+            
+            if (newText.length() <= 500) {
+                return change;
+            }
+            
+            int allowed = 500 - (change.getControlText().length()
+                                         - (change.getRangeEnd() - change.getRangeStart()));
+            
+            if (allowed <= 0) {
+                return null;
+            }
+            
+            String trimmed = change.getText().substring(0, allowed);
+            change.setText(trimmed);
+            change.setRange(change.getRangeStart(), change.getRangeEnd());
+            
+            return change;
+        };
+        
+        noteInputField.setTextFormatter(new TextFormatter<>(filter));
     }
     
     
