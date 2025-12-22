@@ -237,6 +237,8 @@ public class SessionToolController implements Initializable {
         
         createNoteButton.setDisable(true);
         
+        noteInputField.textProperty().addListener((observable, oldValue, newValue) -> onNoteInputChanged(newValue));
+        
         sessionComboBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(Session session) {
@@ -284,7 +286,11 @@ public class SessionToolController implements Initializable {
         noteInputField.setTextFormatter(new TextFormatter<>(filter));
     }
     
-  
+    
+    
+    private void onNoteInputChanged(@NotNull String newValue) {
+        createNoteButton.setDisable(newValue.isEmpty());
+    }
     
     
     @FXML
