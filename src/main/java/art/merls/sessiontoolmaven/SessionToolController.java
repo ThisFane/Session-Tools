@@ -7,8 +7,6 @@ import com.google.gson.GsonBuilder;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -16,10 +14,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
-import javafx.scene.text.FontPosture;
 import javafx.scene.text.Text;
-import javafx.scene.text.TextFlow;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
@@ -35,8 +30,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
-
-import static javafx.scene.control.PopupControl.USE_COMPUTED_SIZE;
 
 public class SessionToolController implements Initializable {
 
@@ -186,11 +179,11 @@ public class SessionToolController implements Initializable {
         loadNotes();
         reloadTeamPool();
         save();
+        reloadTeamPoolBox();
     }
     
-    @FXML
-    private void onToggleTeamPool(){
-        boolean isVisible = !teamPoolBox.isVisible();
+    private void reloadTeamPoolBox(){
+        boolean isVisible = getSelectedCampaign().isTeamVisible();
         
         teamPoolBox.setVisible(isVisible);
         
@@ -201,6 +194,13 @@ public class SessionToolController implements Initializable {
         } else {
             teamPoolBox.setMaxHeight(0);
         }
+    }
+    
+    
+    @FXML
+    private void onToggleTeamPool(){
+        getSelectedCampaign().setTeamVisible(!getSelectedCampaign().isTeamVisible());
+        reloadData();
     }
     
     @FXML

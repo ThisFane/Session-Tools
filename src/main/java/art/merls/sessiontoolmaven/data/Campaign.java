@@ -14,6 +14,8 @@ public class Campaign {
     private String name;
     private List<Session> sessions;
     private List<Tag> campaignTags;
+    private boolean isTeamVisible = true;
+    
     
     /**
      * Constructs a new Campaign with a name. Initializes empty lists
@@ -28,6 +30,13 @@ public class Campaign {
     }
     
    
+    public boolean isTeamVisible() {
+        return isTeamVisible;
+    }
+    
+    public void setTeamVisible(boolean teamVisible) {
+        isTeamVisible = teamVisible;
+    }
     
     /**
      * Retrieves the name of the campaign.
