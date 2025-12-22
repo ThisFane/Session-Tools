@@ -49,7 +49,7 @@ public class SessionToolController implements Initializable {
     
 
     @FXML
-    private TextArea teamPool;
+    private Text teamPool;
     
     @FXML
     private Text tagText;
@@ -235,8 +235,6 @@ public class SessionToolController implements Initializable {
         
         createNoteButton.setDisable(true);
         
-        noteInputField.textProperty().addListener((observable, oldValue, newValue) -> onNoteInputChanged(newValue));
-        
         sessionComboBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(Session session) {
@@ -273,34 +271,18 @@ public class SessionToolController implements Initializable {
        
         sessionComboBox.setVisibleRowCount(20);
         reloadData();
-    }
-    
-    private void onNoteInputChanged(@NotNull String newValue) {
-        createNoteButton.setDisable(newValue.isEmpty());
         
         UnaryOperator<TextFormatter.Change> filter = change -> {
-            String newText = change.getControlNewText();
-            
-            if (newText.length() <= 500) {
+            if (change.getControlNewText().length() <= 500) {
                 return change;
             }
-            
-            int allowed = 500 - (change.getControlText().length()
-                                         - (change.getRangeEnd() - change.getRangeStart()));
-            
-            if (allowed <= 0) {
-                return null;
-            }
-            
-            String trimmed = change.getText().substring(0, allowed);
-            change.setText(trimmed);
-            change.setRange(change.getRangeStart(), change.getRangeEnd());
-            
-            return change;
+            return null;
         };
         
         noteInputField.setTextFormatter(new TextFormatter<>(filter));
     }
+    
+  
     
     
     @FXML

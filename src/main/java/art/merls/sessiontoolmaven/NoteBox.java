@@ -139,37 +139,22 @@ public class NoteBox<T extends Pane> {
         
         symbolCount.setText(textArea.getText().length() + "/" + 500);
         
+        UnaryOperator<TextFormatter.Change> filter = change -> {
+            if (change.getControlNewText().length() <= 500) {
+                return change;
+            }
+            return null;
+        };
+        
+        textArea.setTextFormatter(new TextFormatter<>(filter));
+        
         
         return root;
     }
     
     private void onContentChanged(){
         this.symbolCount.setText(textArea.getText().length() + "/500");
-        if(textArea.getText().length() > 500) {
-            
-            UnaryOperator<TextFormatter.Change> filter = change -> {
-                String newText = change.getControlNewText();
-                
-                if (newText.length() <= 500) {
-                    return change;
-                }
-                
-                int allowed = 500 - (change.getControlText().length()
-                                             - (change.getRangeEnd() - change.getRangeStart()));
-                
-                if (allowed <= 0) {
-                    return null;
-                }
-                
-                String trimmed = change.getText().substring(0, allowed);
-                change.setText(trimmed);
-                change.setRange(change.getRangeStart(), change.getRangeEnd());
-                
-                return change;
-            };
-            
-            textArea.setTextFormatter(new TextFormatter<>(filter));
-        }
+    
     }
     
     
