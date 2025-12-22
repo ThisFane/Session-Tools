@@ -40,7 +40,7 @@
       <HBox alignment="CENTER_LEFT" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
          <children>
             <ComboBox fx:id="campaignComboBox" maxWidth="1.7976931348623157E308" onAction="#onCampaignSelection" prefHeight="28.0" prefWidth="257.0" promptText="Select Campaign" HBox.hgrow="ALWAYS" />
-            <Button minWidth="60.0" mnemonicParsing="false" onAction="#createCampaign" prefHeight="28.0" text="Add Campaign" HBox.hgrow="ALWAYS">
+            <Button minWidth="60.0" mnemonicParsing="false" onAction="#createCampaignDialog" prefHeight="28.0" text="Add Campaign" HBox.hgrow="ALWAYS">
                <HBox.margin>
                   <Insets left="10.0" right="10.0" />
                </HBox.margin>
@@ -104,7 +104,7 @@
                <font>
                   <Font name="System Bold" size="12.0" />
                </font></TextField>
-            <Button fx:id="createNoteButton" minWidth="60.0" mnemonicParsing="false" onAction="#saveNote" prefHeight="38.0" prefWidth="52.0" text="Send" textOverrun="CLIP">
+            <Button fx:id="createNoteButton" minWidth="60.0" mnemonicParsing="false" onAction="#saveNote" prefHeight="38.0" prefWidth="52.0" text="Add" textOverrun="CLIP">
                <HBox.margin>
                   <Insets left="10.0" />
                </HBox.margin></Button>

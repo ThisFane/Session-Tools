@@ -65,7 +65,7 @@ public class SessionToolController implements Initializable {
     }
     
     
-    public void createCampaign() throws IOException {
+    public void createCampaignDialog() throws IOException {
         var fxmlLoader = new FXMLLoader();
         URL url = getClass().getResource("createCampaignDialog.fxml");
         fxmlLoader.setLocation(url);
@@ -73,6 +73,7 @@ public class SessionToolController implements Initializable {
         Stage popup = new Stage();
         Parent root = fxmlLoader.load();
         var scene = new Scene(root);
+        scene.getStylesheets().add(getClass().getResource("flat.css").toExternalForm());
         
         popup.setUserData(this);
         
@@ -123,7 +124,10 @@ public class SessionToolController implements Initializable {
     
     public void onSessionSelection(){
         if(campaignComboBox == null) return;
-        if (getSelectedSession() == null) return;
+        if (getSelectedSession() == null) {
+            noteAnchor.getChildren().clear();
+            return;
+        }
         reloadData();
     }
     
@@ -165,12 +169,9 @@ public class SessionToolController implements Initializable {
         
         sessionComboBox.getSelectionModel().clearSelection();
         sessionComboBox.getItems().setAll(selectedCampaign.getSessions());
-        
         if (currentSession != null && sessionComboBox.getItems().contains(currentSession)) {
             sessionComboBox.getSelectionModel().select(currentSession);
         }
-        
-        
         
         loadTags();
         loadNotes();
@@ -231,7 +232,6 @@ public class SessionToolController implements Initializable {
         load();
         
         
-        
         sessionComboBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(Session session) {
@@ -276,14 +276,6 @@ public class SessionToolController implements Initializable {
     
     }
     
-    /**
-     * Clears the current selection of campaigns in the campaignComboBox.
-     * This method removes all items from the campaignComboBox's item list,
-     * effectively resetting any previous campaign selections.
-     */
-    private void clearCampaignSelection() {
-        campaignComboBox.getItems().clear();
-    }
     
     /**
      * Retrieves the currently selected session from the sessionComboBox.

@@ -6,10 +6,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.stage.Popup;
-import javafx.stage.PopupWindow;
 import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,6 +21,8 @@ public class NoteBox<T extends Pane> {
     private String time = LocalDateTime.MIN.toString();
     private List<String> tags;
     private SessionToolController sessionToolController;
+    private Label symbolCount;
+    private TextArea textArea;
     
     public NoteBox(@NotNull Note note, T parant, SessionToolController controller) {
         this.note = note;
@@ -38,6 +39,7 @@ public class NoteBox<T extends Pane> {
         VBox container = new VBox(6);
         container.setPadding(new Insets(8, 12, 8, 12));
         container.setMaxWidth(Double.MAX_VALUE);
+        
         container.setStyle("-fx-background-color: rgb(40, 40, 40);");
         VBox.setVgrow(container, Priority.ALWAYS);
         Label noteText = new Label(noteContent);
@@ -56,7 +58,6 @@ public class NoteBox<T extends Pane> {
         
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        
         
         Label timestampLabel = new Label(time);
         timestampLabel.setStyle("-fx-font-size: 10px;");
@@ -97,24 +98,27 @@ public class NoteBox<T extends Pane> {
     
     private void editNote(T parent) {
         Stage stage = new Stage();
-        var layout= setUpEditWindow(stage);
+        var layout= setUpEditWindowLayout(stage);
         Scene scene = new Scene(layout);
         stage.setWidth(400);
-        stage.setHeight(200);
+        stage.setHeight(300);
         stage.setTitle("Edit Note");
         scene.getStylesheets().add(getClass().getResource("flat.css").toExternalForm());
         stage.initOwner(parent.getScene().getWindow());
         stage.setScene(scene);
         stage.show();
+        
     }
     
-    private VBox setUpEditWindow(Stage stage) {
+    private VBox setUpEditWindowLayout(Stage stage) {
         VBox root = new VBox(10);
         root.setPadding(new Insets(15));
         
-        Label label = new Label("Edit Note Content:");
-        javafx.scene.control.TextArea textArea = new javafx.scene.control.TextArea(noteContent);
+        var label = new Label("Edit Note Content:");
+        textArea = new TextArea(noteContent);
         textArea.setWrapText(true);
+        symbolCount = new Label("0/500");
+        
         
         Button saveButton = new Button("Save Changes");
         saveButton.setOnAction(e -> {
@@ -123,8 +127,20 @@ public class NoteBox<T extends Pane> {
             stage.close();
         });
         
-        root.getChildren().addAll(label, textArea, saveButton);
+        
+        root.getChildren().addAll(label, textArea, symbolCount, saveButton);
+        
+        textArea.textProperty().addListener((observable, oldValue, newValue) -> onContentChanged());
+        
+        symbolCount.setText(textArea.getText().length() + "/" + 500);
+        
+        
         return root;
     }
+    
+    private void onContentChanged(){
+        this.symbolCount.setText(textArea.getText().length() + "/500");
+    }
+    
     
 }

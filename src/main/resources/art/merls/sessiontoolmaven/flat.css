@@ -125,6 +125,26 @@
     -fx-fill: white;
 }
 
+.combo-box-popup .list-cell {
+    -fx-background-color: #2b2b2b;
+    -fx-text-fill: white;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: #7b3fe4;
+}
+
+.combo-box-popup .list-cell:selected {
+    -fx-background-color: #7b3fe4;
+}
+
+.combo-box-popup .list-view .virtual-flow {
+    -fx-background-color: #2b2b2b;
+}
+
 /* =========================
    MenuBar – dark mode, no line
    ========================= */
@@ -193,3 +213,7 @@
     -fx-alignment: center;
 }
 
+#teamPool{
+   -fx-background-color: transparent;
+    -fx-border-radius: 0;
+}

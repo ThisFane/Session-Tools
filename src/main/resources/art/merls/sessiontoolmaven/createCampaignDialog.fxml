@@ -13,7 +13,7 @@
    <children>
       <FlowPane alignment="CENTER_LEFT" prefHeight="57.0" prefWidth="387.0">
          <children>
-            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Campaign Name">
+            <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Campaign Name">
                <font>
                   <Font size="21.0" />
                </font>
@@ -25,12 +25,12 @@
       </FlowPane>
       <HBox alignment="CENTER" maxHeight="-Infinity" prefHeight="115.0" prefWidth="347.0">
          <children>
-            <TextField fx:id="campaignNameInput" minHeight="-Infinity" onAction="#createCampaign" prefHeight="38.0" prefWidth="523.0" style="-fx-background-color: #828196;" HBox.hgrow="ALWAYS">
+            <TextField fx:id="campaignNameInput" minHeight="-Infinity" onAction="#createCampaign" prefHeight="38.0" prefWidth="523.0" HBox.hgrow="ALWAYS">
                <font>
                   <Font name="System Bold" size="12.0" />
                </font>
             </TextField>
-            <Button fx:id="createCampaignButton" minWidth="60.0" mnemonicParsing="false" onAction="#createCampaign" prefHeight="38.0" prefWidth="52.0" style="-fx-background-color: #a63ca0;;" text="Save" textOverrun="CLIP">
+            <Button fx:id="createCampaignButton" minWidth="60.0" mnemonicParsing="false" onAction="#createCampaign" prefHeight="38.0" prefWidth="52.0" text="Save" textOverrun="CLIP">
                <HBox.margin>
                   <Insets left="10.0" />
                </HBox.margin>
@@ -44,7 +44,7 @@
          <children>
             <HBox alignment="BASELINE_LEFT" maxHeight="-Infinity" prefHeight="115.0" prefWidth="347.0">
                <children>
-                  <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Tags" textOrigin="CENTER" HBox.hgrow="ALWAYS">
+                  <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Tags" textOrigin="CENTER" HBox.hgrow="ALWAYS">
                      <font>
                         <Font size="21.0" />
                      </font>
@@ -56,7 +56,7 @@
             </HBox>
             <HBox prefHeight="100.0" prefWidth="200.0">
                <children>
-                  <TextField fx:id="tagInput" minHeight="-Infinity" onInputMethodTextChanged="#onTagInputChange" onKeyPressed="#onTagInputChange" onKeyReleased="#onTagInputChange" onKeyTyped="#onTagInputChange" prefHeight="38.0" prefWidth="320.0" style="-fx-background-color: #828196;" HBox.hgrow="ALWAYS">
+                  <TextField fx:id="tagInput" minHeight="-Infinity" onInputMethodTextChanged="#onTagInputChange" onKeyPressed="#onTagInputChange" onKeyReleased="#onTagInputChange" onKeyTyped="#onTagInputChange" prefHeight="38.0" prefWidth="320.0" HBox.hgrow="ALWAYS">
                      <font>
                         <Font name="System Bold" size="12.0" />
                      </font>
