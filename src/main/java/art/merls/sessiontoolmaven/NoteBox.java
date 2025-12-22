@@ -41,16 +41,15 @@ public class NoteBox<T extends Pane> {
     public void createNoteBox(@NotNull T parent) {
         VBox container = new VBox(6);
         container.setPadding(new Insets(8, 12, 8, 12));
-        container.setMaxWidth(Double.MAX_VALUE);
         
         container.setStyle("-fx-background-color: rgb(40, 40, 40);");
-        VBox.setVgrow(container, Priority.ALWAYS);
         Label noteText = new Label(noteContent);
         noteText.setStyle("-fx-font-size: 14px;");
         noteText.setWrapText(true);
-        VBox.setVgrow(noteText, Priority.ALWAYS);
-        
+        VBox.setVgrow(noteText, Priority.SOMETIMES);
         noteText.setMinHeight(BASELINE_OFFSET_SAME_AS_HEIGHT);
+        
+        
         
         container.getChildren().addAll(noteText, createMetaBox(parent));
         parent.getChildren().add(container);
@@ -60,7 +59,6 @@ public class NoteBox<T extends Pane> {
         HBox metaBox = new HBox(10);
         metaBox.setAlignment(Pos.BASELINE_CENTER);
         
-        metaBox.setMaxWidth(Double.MAX_VALUE);
         
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
