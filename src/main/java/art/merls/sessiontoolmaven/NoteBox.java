@@ -110,6 +110,7 @@ public class NoteBox<T extends Pane> {
         stage.setTitle("Edit Note");
         scene.getStylesheets().add(getClass().getResource("flat.css").toExternalForm());
         stage.initOwner(parent.getScene().getWindow());
+        SceneSetupUtil.setAppIcon(stage);
         stage.setScene(scene);
         stage.show();
         

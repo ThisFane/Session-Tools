@@ -81,6 +81,8 @@ public class SessionToolController implements Initializable {
         
         popup.setScene(scene);
         popup.initModality(Modality.APPLICATION_MODAL);
+        popup.initOwner(noteAnchor.getScene().getWindow());
+        SceneSetupUtil.setAppIcon(popup);
         popup.setTitle("Create Campaign");
         popup.showAndWait();
         reloadData();
