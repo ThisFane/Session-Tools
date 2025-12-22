@@ -121,7 +121,7 @@ public class NoteBox<T extends Pane> {
         root.setPadding(new Insets(15));
         
         var label = new Label("Edit Note Content:");
-        textArea = new TextArea(noteContent);
+        textArea = new TextArea(noteContent.substring(0,500));
         textArea.setWrapText(true);
         symbolCount = new Label("0/500");
         
