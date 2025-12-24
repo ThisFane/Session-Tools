@@ -122,6 +122,16 @@ public class SessionToolController implements Initializable {
     
     private void loadTags() {
         tagBox.getChildren().clear();
+        var resetButton = new Button("☐");
+        var tooltip = new Tooltip("Resets tags selection");
+        tooltip.setShowDelay(javafx.util.Duration.millis(500));
+        
+        resetButton.setTooltip(tooltip);
+        
+        resetButton.setMinWidth(50);
+        resetButton.setStyle("-fx-font-size: 14px;");
+        resetButton.setOnAction(event -> resetTagToggleButtons());
+        tagBox.getChildren().add(resetButton);
         if (campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags() != null) {
             List<String> tags = new ArrayList<>();
             for (var tag : campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags()){
