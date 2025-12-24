@@ -3,6 +3,7 @@ package art.merls.sessiontoolmaven;
 import art.merls.sessiontoolmaven.data.Campaign;
 import art.merls.sessiontoolmaven.data.Note;
 import art.merls.sessiontoolmaven.data.Session;
+import art.merls.sessiontoolmaven.data.Tag;
 import com.google.gson.GsonBuilder;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -215,13 +216,29 @@ public class SessionToolController implements Initializable {
         var updatedSession = getSelectedSession();
         
         if (updatedSession == null) {
-            return;
+            createSession();
+            updatedSession = getSelectedSession();
         }
         
-        updatedSession.addNote(noteInputField.getText());
+        List<Tag> tags = new ArrayList<>();
+        for (var tagToggleButton : tagToggleButtons) {
+            if (tagToggleButton.getToggleButton().isSelected()) {
+                tags.add(tagToggleButton.getTag());
+            }
+        }
+        
+        
+        updatedSession.addNote(noteInputField.getText(), tags);
         
         reloadData();
+        resetTagToggleButtons();
         noteInputField.clear();
+    }
+    
+    private void resetTagToggleButtons() {
+        for (var tagToggleButton : tagToggleButtons) {
+            tagToggleButton.getToggleButton().setSelected(false);
+        }
     }
     
  
@@ -243,7 +260,7 @@ public class SessionToolController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         load();
-        Font.getFamilies().forEach(System.out::println);
+        //Font.getFamilies().forEach(System.out::println);
         
         createNoteButton.setDisable(true);
         
@@ -294,8 +311,14 @@ public class SessionToolController implements Initializable {
         };
         
         noteInputField.setTextFormatter(new TextFormatter<>(filter));
+        for (var tagToggleButton : tagToggleButtons) {
+            tagToggleButton.getToggleButton().selectedProperty().addListener(event -> onTagSelection());
+        }
     }
     
+    private void onTagSelection(){
+        System.out.println("Tag selection changed.");
+    }
     
     
     private void onNoteInputChanged(@NotNull String newValue) {

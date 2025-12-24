@@ -23,11 +23,14 @@ public class Note {
      * @param contentText The content of the note to be created.
      */
     public Note(String contentText) {
-        this.time = LocalDateTime.now();
-        this.content = contentText;
+        this(contentText, new ArrayList<>());
     }
     
-    
+    public Note(String contentText, List<Tag> tags) {
+        this.time = LocalDateTime.now();
+        this.content = contentText;
+        this.noteTags.addAll(tags);
+    }
 
     
     /**

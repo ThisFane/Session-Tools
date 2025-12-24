@@ -54,6 +54,11 @@ public class Session {
         notes.add(new Note(noteContent));
     }
     
+    public void addNote(String noteContent, List<Tag> tags) {
+        notes.add(new Note(noteContent, tags));
+    }
+    
+    
     /**
      * Removes the specified note from the session's list of notes.
      *
