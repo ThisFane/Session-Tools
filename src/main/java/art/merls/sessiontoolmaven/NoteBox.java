@@ -92,7 +92,7 @@ public class NoteBox<T extends Pane> {
     private @NotNull Button createEditButton(T parent) {
         Button editButton = new Button("✎");
         editButton.setStyle("-fx-background-color: transparent; -fx-font-size: 16px; -fx-cursor: hand; -fx-padding: 0 5 0 5;");
-        editButton.setOnAction(e -> editNote(parent));
+        editButton.setOnAction(e -> editNoteWindow(parent));
         return editButton;
     }
     
@@ -101,13 +101,14 @@ public class NoteBox<T extends Pane> {
         sessionToolController.reloadData();
     }
     
-    private void editNote(T parent) {
+    private void editNoteWindow(T parent) {
         Stage stage = new Stage();
         var layout= setUpEditWindowLayout(stage);
         Scene scene = new Scene(layout);
         stage.setWidth(400);
         stage.setHeight(300);
         stage.setTitle("Edit Note");
+        stage.setResizable(false);
         scene.getStylesheets().add(getClass().getResource("flat.css").toExternalForm());
         stage.initOwner(parent.getScene().getWindow());
         SceneSetupUtil.setAppIcon(stage);

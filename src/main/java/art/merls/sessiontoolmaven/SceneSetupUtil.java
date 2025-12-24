@@ -1,5 +1,6 @@
 package art.merls.sessiontoolmaven;
 
+import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
@@ -11,4 +12,8 @@ public class SceneSetupUtil {
         stage.getIcons().add(new Image(url.toExternalForm()));
     }
     
+    
+    
+    
+
 }

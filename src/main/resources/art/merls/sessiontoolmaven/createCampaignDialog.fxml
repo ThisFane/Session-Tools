@@ -6,19 +6,15 @@
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="246.0" prefWidth="387.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="art.merls.sessiontoolmaven.CreateCampaignDialogController">
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="287.0" prefWidth="387.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="art.merls.sessiontoolmaven.CreateCampaignDialogController">
    <children>
       <FlowPane alignment="CENTER_LEFT" prefHeight="57.0" prefWidth="387.0">
          <children>
-            <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Campaign Name">
-               <font>
-                  <Font size="21.0" />
-               </font>
+            <Text fx:id="createCampaignTitels" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Campaign Name">
                <FlowPane.margin>
-                  <Insets left="20.0" top="20.0" />
+                  <Insets bottom="20.0" left="20.0" top="20.0" />
                </FlowPane.margin>
             </Text>
          </children>
@@ -26,9 +22,6 @@
       <HBox alignment="CENTER" maxHeight="-Infinity" prefHeight="115.0" prefWidth="347.0">
          <children>
             <TextField fx:id="campaignNameInput" minHeight="-Infinity" onAction="#createCampaign" prefHeight="38.0" prefWidth="523.0" HBox.hgrow="ALWAYS">
-               <font>
-                  <Font name="System Bold" size="12.0" />
-               </font>
             </TextField>
             <Button fx:id="createCampaignButton" minWidth="60.0" mnemonicParsing="false" onAction="#createCampaign" prefHeight="38.0" prefWidth="52.0" text="Save" textOverrun="CLIP">
                <HBox.margin>
@@ -40,16 +33,14 @@
             <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
          </VBox.margin>
       </HBox>
-      <VBox>
+      <VBox prefHeight="106.0" prefWidth="387.0">
          <children>
-            <HBox alignment="BASELINE_LEFT" maxHeight="-Infinity" prefHeight="115.0" prefWidth="347.0">
+            <HBox alignment="CENTER_LEFT" maxHeight="-Infinity" prefHeight="115.0" prefWidth="347.0">
                <children>
-                  <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Tags" textOrigin="CENTER" HBox.hgrow="ALWAYS">
-                     <font>
-                        <Font size="21.0" />
-                     </font>
+                  <Text fx:id="createCampaignTitels" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Tags" textOrigin="CENTER" HBox.hgrow="ALWAYS">
+
                      <HBox.margin>
-                        <Insets left="20.0" />
+                        <Insets bottom="30.0" left="20.0" />
                      </HBox.margin>
                   </Text>
                </children>
@@ -57,11 +48,8 @@
             <HBox prefHeight="100.0" prefWidth="200.0">
                <children>
                   <TextField fx:id="tagInput" minHeight="-Infinity" onInputMethodTextChanged="#onTagInputChange" onKeyPressed="#onTagInputChange" onKeyReleased="#onTagInputChange" onKeyTyped="#onTagInputChange" prefHeight="38.0" prefWidth="320.0" HBox.hgrow="ALWAYS">
-                     <font>
-                        <Font name="System Bold" size="12.0" />
-                     </font>
                      <HBox.margin>
-                        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                        <Insets bottom="20.0" left="20.0" right="20.0" />
                      </HBox.margin>
                   </TextField>
                </children>
@@ -70,6 +58,9 @@
                </VBox.margin>
             </HBox>
          </children>
+         <VBox.margin>
+            <Insets bottom="20.0" />
+         </VBox.margin>
       </VBox>
    </children>
 </VBox>

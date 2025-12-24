@@ -14,6 +14,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
+import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -81,7 +82,7 @@ public class SessionToolController implements Initializable {
         scene.getStylesheets().add(getClass().getResource("flat.css").toExternalForm());
         
         popup.setUserData(this);
-        
+        popup.setResizable(false);
         popup.setScene(scene);
         popup.initModality(Modality.APPLICATION_MODAL);
         popup.initOwner(noteAnchor.getScene().getWindow());
@@ -212,6 +213,11 @@ public class SessionToolController implements Initializable {
     public void saveNote() {
         if (noteInputField.getText().isEmpty()) return;
         var updatedSession = getSelectedSession();
+        
+        if (updatedSession == null) {
+            return;
+        }
+        
         updatedSession.addNote(noteInputField.getText());
         
         reloadData();
@@ -237,6 +243,7 @@ public class SessionToolController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         load();
+        Font.getFamilies().forEach(System.out::println);
         
         createNoteButton.setDisable(true);
         

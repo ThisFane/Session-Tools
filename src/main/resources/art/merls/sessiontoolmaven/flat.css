@@ -2,8 +2,8 @@
    Root
    ========================= */
 .root {
-    -fx-font-family: "Segoe UI", "Inter", "Arial";
     -fx-font-size: 12px;
+    -fx-font-family: -fx-my-custom-font;
 
     -fx-base: #1e1e1e;
     -fx-background-color: #1e1e1e;
@@ -16,6 +16,16 @@
    ========================= */
 .label {
     -fx-text-fill: white;
+    -fx-font-family: -fx-my-custom-font;
+}
+
+#teamLabel{
+    -fx-font-size: 24px;
+}
+
+#createCampaignTitels{
+    -fx-font-size: 24px;
+    -fx-font-family: -fx-my-custom-font;
 }
 
 /* =========================
