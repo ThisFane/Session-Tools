@@ -30,6 +30,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.function.UnaryOperator;
 
@@ -51,8 +52,6 @@ public class SessionToolController implements Initializable {
     @FXML
     private Text teamPool;
     
-    @FXML
-    private Text tagText;
     
     @FXML
     private VBox noteAnchor;
@@ -60,7 +59,11 @@ public class SessionToolController implements Initializable {
     @FXML
     private HBox teamPoolBox;
     
+    @FXML
+    private FlowPane tagBox;
     
+    
+    private List<TagToggleButten> tagToggleButtons = new ArrayList<>();
     
     public void close(){
        System.exit(0);
@@ -116,12 +119,12 @@ public class SessionToolController implements Initializable {
     }
     
     private void loadTags() {
+        tagBox.getChildren().clear();
         if (campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags() != null) {
             List<String> tags = new ArrayList<>();
-            for (var tat :campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags()){
-                tags.add("#" + tat.getName());
+            for (var tag : campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags()){
+                new TagToggleButten(tag,tagBox,this);
             }
-            tagText.setText(tags.toString().replace("[", "").replace("]", ""));
         }
     }
     
@@ -299,6 +302,12 @@ public class SessionToolController implements Initializable {
     }
     
     
+    public boolean isCampaignNameIsUnique(String name){
+        return campaignComboBox.getItems().stream()
+                              .map(Campaign::getName)
+                              .noneMatch(existingName -> existingName.equalsIgnoreCase(name));
+    }
+    
     /**
      * Retrieves the currently selected session from the sessionComboBox.
      *
@@ -406,5 +415,8 @@ public class SessionToolController implements Initializable {
         }
     }
     
+    public void addTagToggleButton(TagToggleButten tagToggleButton) {
+        tagToggleButtons.add(tagToggleButton);
+    }
     
 }

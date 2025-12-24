@@ -14,12 +14,12 @@ module art.merls.sessiontoolmaven {
     requires javafx.graphics;
     requires java.desktop;
     requires com.google.gson;
-
-
-    opens art.merls.sessiontoolmaven to javafx.fxml;
+    
+    
     // Add this line to allow Gson to access your data classes
     opens art.merls.sessiontoolmaven.data to com.google.gson;
 
     exports art.merls.sessiontoolmaven;
     exports art.merls.sessiontoolmaven.data;
+    opens art.merls.sessiontoolmaven to com.google.gson, javafx.fxml;
 }

@@ -9,6 +9,8 @@
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
@@ -36,7 +38,7 @@
           </Menu>
         </menus>
       </MenuBar>
-      <HBox alignment="CENTER_LEFT" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
+      <HBox alignment="CENTER_LEFT" maxHeight="-Infinity" minHeight="55.0" VBox.vgrow="ALWAYS">
          <children>
             <ComboBox fx:id="campaignComboBox" maxWidth="1.7976931348623157E308" onAction="#onCampaignSelection" prefHeight="28.0" prefWidth="257.0" promptText="Select Campaign" HBox.hgrow="ALWAYS" />
             <Button minWidth="60.0" mnemonicParsing="false" onAction="#createCampaignDialog" prefHeight="28.0" text="Add Campaign" HBox.hgrow="ALWAYS">
@@ -55,7 +57,7 @@
             <Insets left="20.0" right="20.0" top="20.0" />
          </padding>
       </HBox>
-      <HBox fx:id="teamPoolBox" alignment="CENTER_RIGHT" prefHeight="46.0" prefWidth="727.0" VBox.vgrow="NEVER">
+      <HBox fx:id="teamPoolBox" alignment="CENTER_RIGHT" minHeight="40.0" prefHeight="46.0" prefWidth="727.0" VBox.vgrow="NEVER">
          <children>
             <Label text="Team:">
                <font>
@@ -117,7 +119,7 @@
             <Insets left="20.0" right="20.0" top="20.0" />
          </VBox.margin>
       </HBox>
-      <HBox alignment="CENTER" maxHeight="-Infinity" prefHeight="98.0" prefWidth="602.0">
+      <HBox alignment="CENTER" maxHeight="-Infinity" minHeight="80.0" minWidth="500.0" prefHeight="98.0" prefWidth="602.0">
          <children>
             <TextField fx:id="noteInputField" minHeight="-Infinity" onAction="#saveNote" prefHeight="38.0" prefWidth="523.0" promptText="note content" HBox.hgrow="ALWAYS">
                <font>
@@ -132,20 +134,18 @@
             <Insets left="20.0" right="20.0" />
          </VBox.margin>
       </HBox>
-      <VBox>
+      <BorderPane prefHeight="0.0" prefWidth="767.0">
+         <bottom>
+            <FlowPane fx:id="tagBox" hgap="10.0" maxHeight="-Infinity" rowValignment="BASELINE" vgap="10.0" BorderPane.alignment="CENTER">
+               <BorderPane.margin>
+                  <Insets left="20.0" right="20.0" />
+               </BorderPane.margin>
+            </FlowPane>
+         </bottom>
          <VBox.margin>
-            <Insets left="20.0" right="20.0" />
+            <Insets right="20.0" />
          </VBox.margin>
-         <children>
-            <Text fx:id="tagText" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" textOrigin="CENTER">
-               <font>
-                  <Font size="15.0" />
-               </font></Text>
-         </children>
-         <padding>
-            <Insets bottom="10.0" />
-         </padding>
-      </VBox>
+      </BorderPane>
       <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
          <VBox.margin>
             <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />

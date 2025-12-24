@@ -37,7 +37,11 @@ public class CreateCampaignDialogController implements Initializable {
         if (name == null || name.trim().isEmpty()) {
             return;
         }
-
+        
+        if (!parentController.isCampaignNameIsUnique(name)){
+            System.err.println("Error: Campaign name is not unique.");
+            return;
+        }
         
         if (parentController != null) {
             var campaign = new Campaign(name);
@@ -58,7 +62,12 @@ public class CreateCampaignDialogController implements Initializable {
     public void onTagInputChange() {
         if (tagInput == null) return;
         tags.clear();
-        tags.addAll(Arrays.stream(tagInput.getText().split("\\s+")).toList());
+        tags.addAll(Arrays.stream(tagInput.getText().split(","))
+                            .map(String::toLowerCase)
+                            .map(tag -> tag.trim().replaceAll("\\s+", " "))
+                            .filter(tag -> !tag.isEmpty())
+                            .distinct()
+                            .toList());
     }
 
     @Override

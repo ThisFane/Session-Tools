@@ -2,8 +2,8 @@ package art.merls.sessiontoolmaven.data;
 
 
 
-
-
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Represents a Tag with a name property.
@@ -22,8 +22,9 @@ public class Tag {
      *
      * @param name The name of the tag to be created.
      */
-    public Tag(String name) {
-        this.name = name;
+    @Contract(pure = true)
+    public Tag(@NotNull String name) {
+        this.name = name.toLowerCase();
     }
     
    
@@ -42,8 +43,8 @@ public class Tag {
      *
      * @param name The name to be set for the object.
      */
-    public  void setName(String name) {
-        this.name = name;
+    public  void setName(@NotNull String name) {
+        this.name = name.toLowerCase();
     }
     
 }

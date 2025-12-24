@@ -33,8 +33,8 @@ public class NoteBox<T extends Pane> {
         this.noteContent = note.getContent();
         this.time = note.getTimeAsString();
         this.tags = note.getTagsAsString();
-        createNoteBox(parant);
         sessionToolController = controller;
+        createNoteBox(parant);
     }
     
     
