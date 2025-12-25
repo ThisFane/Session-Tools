@@ -183,7 +183,7 @@ public class NoteBox<T extends Pane> {
         tagToggleButtons.addAll(tags);
         
         for (var tagToggleButton : tagToggleButtons) {
-            if (note.getTags().contains(tagToggleButton.getTag())){
+            if (note.getTags().contains(tagToggleButton.getTag()) && !tagToggleButtons.contains(tagToggleButton)){
                 tagToggleButton.getToggleButton().setSelected(true);
             }
         }
