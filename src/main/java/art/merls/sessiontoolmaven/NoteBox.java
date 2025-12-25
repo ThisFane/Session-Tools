@@ -14,6 +14,7 @@ import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
@@ -27,6 +28,8 @@ public class NoteBox<T extends Pane> {
     private SessionToolController sessionToolController;
     private Label symbolCount;
     private TextArea textArea;
+    private List<TagToggleButten> tagToggleButtons = new ArrayList<>();
+    
     
     public NoteBox(@NotNull Note note, T parant, SessionToolController controller) {
         this.note = note;
@@ -121,6 +124,16 @@ public class NoteBox<T extends Pane> {
         VBox root = new VBox(10);
         root.setPadding(new Insets(15));
         
+        BorderPane borderPane = new BorderPane();
+        
+        FlowPane tagBox = new FlowPane();
+        tagBox.setAlignment(Pos.BASELINE_LEFT);
+        tagBox.setHgap(10);
+        tagBox.setVgap(10);
+        
+        
+        borderPane.setBottom(tagBox);
+        
         var label = new Label("Edit Note Content:");
         int maxTextLength = 500 - noteContent.length();
         textArea = new TextArea(noteContent.substring(0 , 500 - maxTextLength));
@@ -131,12 +144,14 @@ public class NoteBox<T extends Pane> {
         Button saveButton = new Button("Save Changes");
         saveButton.setOnAction(e -> {
             note.updateContent(textArea.getText());
+            note.setNoteTags(tagToggleButtons.stream().filter(tagToggleButten -> tagToggleButten.getToggleButton().isSelected()).map(TagToggleButten::getTag).toList());
             sessionToolController.reloadData();
             stage.close();
         });
         
+        addTagsTooElement(tagBox);
         
-        root.getChildren().addAll(label, textArea, symbolCount, saveButton);
+        root.getChildren().addAll(label, textArea, symbolCount, tagBox, saveButton);
         
         textArea.textProperty().addListener((observable, oldValue, newValue) -> onContentChanged());
         
@@ -160,7 +175,20 @@ public class NoteBox<T extends Pane> {
     
     }
     
-    
+    public void addTagsTooElement(FlowPane element){
+        ArrayList<TagToggleButten> tags = new ArrayList<>();
+        for (var tag : sessionToolController.getSelectedCampaign().getCampaignTags()){
+            tags.add(new TagToggleButten(tag,element, sessionToolController));
+        }
+        tagToggleButtons.addAll(tags);
+        
+        for (var tagToggleButton : tagToggleButtons) {
+            if (note.getTags().contains(tagToggleButton.getTag())){
+                tagToggleButton.getToggleButton().setSelected(true);
+            }
+        }
+        
+    }
     
     
 }

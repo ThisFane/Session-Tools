@@ -14,7 +14,7 @@ import java.util.List;
 public class Note {
     private LocalDateTime time;
     private String content;
-    private final List<Tag> noteTags = new ArrayList<>();
+    private List<Tag> noteTags = new ArrayList<>();
     
     /**
      * Creates a new Note instance with the specified content text.
@@ -97,4 +97,8 @@ public class Note {
         this.noteTags.remove(tag);
     }
     
+    
+    public void setNoteTags(List<Tag> tags) {
+        this.noteTags = tags;
+    }
 }

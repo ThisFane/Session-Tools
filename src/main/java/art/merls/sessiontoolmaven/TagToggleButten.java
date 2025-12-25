@@ -4,17 +4,19 @@ import art.merls.sessiontoolmaven.data.Tag;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.Pane;
 
+import java.util.List;
+
 public class TagToggleButten<T extends Pane> {
     private final Tag tag;
     private final SessionToolController sessionToolController;
     private ToggleButton toggleButton;
-    
     
     public TagToggleButten(Tag tag, T parant, SessionToolController controller){
         this.tag = tag;
         sessionToolController = controller;
         createTagToggleButten(parant);
     }
+    
     
     private void createTagToggleButten(T parant) {
         var toggleButton = new ToggleButton();
@@ -24,7 +26,7 @@ public class TagToggleButten<T extends Pane> {
         toggleButton.setMinWidth(50);
         toggleButton.setStyle("-fx-font-size: 14px;");
         parant.getChildren().add(toggleButton);
-        sessionToolController.addTagToggleButton(this);
+       
     }
     
     public Tag getTag() {

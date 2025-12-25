@@ -47,4 +47,12 @@ public class Tag {
         this.name = name.toLowerCase();
     }
     
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Tag tag = (Tag) o;
+        return java.util.Objects.equals(name, tag.name);
+    }
+    
 }

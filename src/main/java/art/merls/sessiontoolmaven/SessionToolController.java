@@ -135,7 +135,7 @@ public class SessionToolController implements Initializable {
         if (campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags() != null) {
             List<String> tags = new ArrayList<>();
             for (var tag : campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags()){
-                new TagToggleButten(tag,tagBox,this);
+                tagToggleButtons.add(new TagToggleButten(tag,tagBox,this));
             }
         }
     }
@@ -327,7 +327,7 @@ public class SessionToolController implements Initializable {
     }
     
     private void onTagSelection(){
-        System.out.println("Tag selection changed.");
+        System.err.println("Error: Tag selection changed. This should maybe do something");
     }
     
     
@@ -372,7 +372,7 @@ public class SessionToolController implements Initializable {
      *
      * @return The selected Campaign object from the campaignComboBox, or null if no campaign is selected.
      */
-    private Campaign getSelectedCampaign() {
+    public Campaign getSelectedCampaign() {
         return campaignComboBox.getSelectionModel().getSelectedItem();
     }
     
@@ -455,8 +455,6 @@ public class SessionToolController implements Initializable {
         }
     }
     
-    public void addTagToggleButton(TagToggleButten tagToggleButton) {
-        tagToggleButtons.add(tagToggleButton);
-    }
+  
     
 }
