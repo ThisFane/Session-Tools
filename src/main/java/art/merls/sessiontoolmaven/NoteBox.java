@@ -4,10 +4,7 @@ import art.merls.sessiontoolmaven.data.Note;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextFormatter;
+import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
@@ -46,7 +43,10 @@ public class NoteBox<T extends Pane> {
         VBox container = new VBox(6);
         container.setPadding(new Insets(8, 12, 8, 12));
         
-        container.setStyle("-fx-background-color: rgb(40, 40, 40);");
+   
+        container.setStyle( "-fx-background-color: " + note.getColor() +";");
+        
+        
         Label noteText = new Label(noteContent);
         noteText.setStyle("-fx-font-size: 14px;");
         noteText.setWrapText(true);
@@ -70,7 +70,7 @@ public class NoteBox<T extends Pane> {
         Label timestampLabel = new Label(time);
         timestampLabel.setStyle("-fx-font-size: 10px;");
         
-        metaBox.getChildren().addAll(createTagsFlow(), spacer, timestampLabel, createEditButton(parent) ,createDeleteButton());
+        metaBox.getChildren().addAll(createTagsFlow(), spacer, timestampLabel, createColorChangeButton(parent), createEditButton(parent) , createDeleteButton());
         return metaBox;
     }
     
@@ -99,10 +99,28 @@ public class NoteBox<T extends Pane> {
         return editButton;
     }
     
+    private @NotNull ColorPicker createColorChangeButton(T parent) {
+        ColorPicker colorPicker = new ColorPicker(Color.web(note.getColor()));
+        colorPicker.setPadding(new Insets(0, 0, 4, 0));
+        colorPicker.setPrefWidth(42);
+        
+        colorPicker.setOnAction(e -> {
+            note.setColor('#' + colorPicker.getValue().toString().substring(2));
+            sessionToolController.reloadData();
+        });
+        
+        return colorPicker;
+    }
+    
+    
     private void removeNote(Note note) {
         sessionToolController.getSelectedSession().removeNote(note);
         sessionToolController.reloadData();
     }
+    
+    
+    
+    
     
     private void editNoteWindow(T parent) {
         Stage stage = new Stage();
@@ -169,6 +187,8 @@ public class NoteBox<T extends Pane> {
         
         return root;
     }
+    
+    
     
     private void onContentChanged(){
         this.symbolCount.setText(textArea.getText().length() + "/500");

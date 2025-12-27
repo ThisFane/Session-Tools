@@ -2,6 +2,8 @@ package art.merls.sessiontoolmaven.data;
 
 
 
+import javafx.scene.paint.Color;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -14,6 +16,7 @@ import java.util.List;
 public class Note {
     private LocalDateTime time;
     private String content;
+    private String color = "#282828" ;
     private List<Tag> noteTags = new ArrayList<>();
     
     /**
@@ -101,4 +104,13 @@ public class Note {
     public void setNoteTags(List<Tag> tags) {
         this.noteTags = tags;
     }
+    
+    public String getColor() {
+        return color;
+    }
+    
+    public void setColor(String color) {
+        this.color = color;
+    }
+    
 }
