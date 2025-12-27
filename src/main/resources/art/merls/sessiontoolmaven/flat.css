@@ -261,7 +261,7 @@
 
 
 .color-picker {
-    -fx-background-color: transparent;
+    -fx-background-color: rgb(40, 40, 40, 0.2);
     -fx-border-color: transparent;
     -fx-background-radius: 0;
     -fx-border-radius: 0;
