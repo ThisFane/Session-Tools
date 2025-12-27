@@ -4,9 +4,8 @@
 .root {
     -fx-font-size: 12px;
     -fx-font-family: -fx-my-custom-font;
-
     -fx-base: #1e1e1e;
-    -fx-background-color: #1e1e1e;
+    -fx-background-color: linear-gradient(to top, #0d0d0d, #22002e);
     -fx-text-fill: white;
 }
 

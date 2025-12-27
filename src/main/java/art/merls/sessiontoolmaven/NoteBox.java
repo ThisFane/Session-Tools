@@ -180,10 +180,12 @@ public class NoteBox<T extends Pane> {
         for (var tag : sessionToolController.getSelectedCampaign().getCampaignTags()){
             tags.add(new TagToggleButten(tag,element, sessionToolController));
         }
+        
+        
         tagToggleButtons.addAll(tags);
         
         for (var tagToggleButton : tagToggleButtons) {
-            if (note.getTags().contains(tagToggleButton.getTag()) && !tagToggleButtons.contains(tagToggleButton)){
+            if (note.getTags().contains(tagToggleButton.getTag())){
                 tagToggleButton.getToggleButton().setSelected(true);
             }
         }

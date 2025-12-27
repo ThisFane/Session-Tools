@@ -122,7 +122,7 @@ public class SessionToolController implements Initializable {
     
     private void loadTags() {
         tagBox.getChildren().clear();
-        var resetButton = new Button("☐");
+        var resetButton = new Button("Clear");
         var tooltip = new Tooltip("Resets tags selection");
         tooltip.setShowDelay(javafx.util.Duration.millis(500));
         
