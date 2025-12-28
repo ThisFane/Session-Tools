@@ -81,6 +81,7 @@ public class SessionToolController implements Initializable {
     private List<TagToggleButten> tagToggleButtons = new ArrayList<>();
     private double xOffset = 0;
     private double yOffset = 0;
+    private static Label titelLabel;
     
     public void close(){
        System.exit(0);
@@ -207,11 +208,16 @@ public class SessionToolController implements Initializable {
             sessionComboBox.getSelectionModel().select(currentSession);
         }
         
+        loadWindowLabel();
         loadTags();
         loadNotes();
         reloadTeamPool();
         updateTeamPoolVisibility();
         save();
+    }
+    
+    private void loadWindowLabel() {
+        titelLabel.setText("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
     }
     
     private void updateTeamPoolVisibility(){
@@ -296,10 +302,13 @@ public class SessionToolController implements Initializable {
         
         mainBox.getChildren().remove(menuBar);
         
+        titelLabel = new Label("Session Tool");
+        
         var headerBar = new HeaderBar();
         headerBar.setId("headerBar");
         mainBox.getChildren().addFirst(headerBar);
         headerBar.setLeading(menuBar);
+        headerBar.setCenter(titelLabel);
         
         createNoteButton.setDisable(true);
         
