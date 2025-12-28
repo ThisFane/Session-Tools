@@ -5,16 +5,19 @@ import art.merls.sessiontoolmaven.data.Note;
 import art.merls.sessiontoolmaven.data.Session;
 import art.merls.sessiontoolmaven.data.Tag;
 import com.google.gson.GsonBuilder;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.skin.TabPaneSkin;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -284,6 +287,12 @@ public class SessionToolController implements Initializable {
         load();
         //Font.getFamilies().forEach(System.out::println);
         
+        
+        Platform.runLater(() -> {
+            tabs.lookupAll(".tab-header-area").forEach(node -> {
+                node.setStyle("-fx-alignment: center;");
+            });
+        });
         
         mainBox.getChildren().remove(menuBar);
         

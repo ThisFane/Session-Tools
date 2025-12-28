@@ -312,13 +312,14 @@
     -fx-background-color: transparent;
     -fx-border-width: 0;
     -fx-padding: 0;
+    -fx-alignment: center;
+
 }
 
 /* All tabs */
 .tab-pane .tab {
     -fx-background-color: #2b2b2b;
     -fx-background-radius: 0;
-
     -fx-border-color: #555;
     -fx-border-radius: 0;
     -fx-background-insets: 0;
@@ -334,4 +335,10 @@
     -fx-background-color: #2b2b2b;
     -fx-border-color: #555 #555 #7b3fe4 #555;
     -fx-border-width: 1 1 2 1;
+}
+
+
+.tab-pane .headers-region {
+     -fx-background-color: transparent;
+     -fx-alignment: center;
 }
