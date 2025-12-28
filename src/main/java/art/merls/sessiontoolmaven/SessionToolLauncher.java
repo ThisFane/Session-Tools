@@ -1,26 +1,18 @@
 package art.merls.sessiontoolmaven;
 
-import art.merls.sessiontoolmaven.data.Campaign;
-import art.merls.sessiontoolmaven.data.Session;
+
 import javafx.application.Application;
-import javafx.application.ColorScheme;
-import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.TextField;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import org.apache.commons.lang3.SystemUtils;
 import org.jetbrains.annotations.NotNull;
-
-import java.io.IOException;
 import java.net.URL;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+
+
 
 public class SessionToolLauncher extends Application{
     
@@ -46,7 +38,10 @@ public class SessionToolLauncher extends Application{
         stage.setMinHeight(450);
         stage.setMinWidth(500);
         stage.setTitle("SessionTool");
-        stage.initStyle(StageStyle.EXTENDED);
+        
+        if (!SystemUtils.IS_OS_LINUX) {
+            stage.initStyle(StageStyle.EXTENDED);
+        }
         
         SceneSetupUtil.setAppIcon(stage);
         

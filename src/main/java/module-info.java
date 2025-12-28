@@ -9,11 +9,11 @@ module art.merls.sessiontoolmaven {
     requires org.kordamp.ikonli.javafx;
     requires org.kordamp.bootstrapfx.core;
     requires eu.hansolo.tilesfx;
-    requires com.almasb.fxgl.all;
     requires org.jetbrains.annotations;
     requires javafx.graphics;
     requires java.desktop;
     requires com.google.gson;
+    requires org.apache.commons.lang3;
     
     
     // Add this line to allow Gson to access your data classes
