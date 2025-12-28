@@ -223,8 +223,7 @@ public class SessionToolController implements Initializable {
     private void loadWindowLabel() {
         if (!SystemUtils.IS_OS_LINUX) {
             titelLabel.setText("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
-        } else {
-            var stage = (Stage) campaignComboBox.getScene().getWindow();
+        } else if(this.sessionComboBox.getScene() != null && this.sessionComboBox.getScene().getWindow() instanceof Stage stage){
             stage.setTitle("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
         }
         
