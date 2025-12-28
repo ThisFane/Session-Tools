@@ -209,9 +209,12 @@ public class SessionToolController implements Initializable {
             sessionComboBox.getSelectionModel().select(currentSession);
         }
         
+        
+    
+        
         loadWindowLabel();
-        loadTags();
         loadNotes();
+        loadTags();
         reloadTeamPool();
         updateTeamPoolVisibility();
         save();
@@ -221,7 +224,7 @@ public class SessionToolController implements Initializable {
         if (!SystemUtils.IS_OS_LINUX) {
             titelLabel.setText("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
         } else {
-            var stage = (Stage) sessionComboBox.getScene().getWindow();
+            var stage = (Stage) campaignComboBox.getScene().getWindow();
             stage.setTitle("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
         }
         

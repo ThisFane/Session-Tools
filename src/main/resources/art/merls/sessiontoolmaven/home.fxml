@@ -121,7 +121,7 @@
             <Insets left="20.0" right="20.0" top="20.0" />
          </VBox.margin>
       </HBox>
-      <HBox alignment="CENTER" fillHeight="false" maxHeight="-Infinity" minHeight="80.0" minWidth="500.0" prefHeight="98.0" prefWidth="602.0">
+      <HBox alignment="CENTER" fillHeight="false" maxHeight="-Infinity" minHeight="80.0" minWidth="500.0" prefHeight="98.0" prefWidth="602.0" VBox.vgrow="NEVER">
          <children>
             <TextField fx:id="noteInputField" minHeight="-Infinity" onAction="#saveNote" prefHeight="38.0" prefWidth="523.0" promptText="note content" HBox.hgrow="ALWAYS">
                <font>
@@ -136,43 +136,48 @@
             <Insets left="20.0" right="20.0" />
          </VBox.margin>
       </HBox>
-      <VBox alignment="CENTER_RIGHT" minWidth="100.0" VBox.vgrow="NEVER">
-         <children>
-            <TabPane fx:id="tabs" cacheShape="false" centerShape="false" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT" pickOnBounds="false" rotateGraphic="true" scaleShape="false" tabClosingPolicy="UNAVAILABLE" tabMaxHeight="10000.0" tabMaxWidth="10000.0" tabMinHeight="30.0" tabMinWidth="100.0" VBox.vgrow="NEVER">
-               <tabs>
-                  <Tab closable="false" text="Tag Selectection">
-                     <content>
-                        <BorderPane prefHeight="0.0" prefWidth="767.0">
-                           <bottom>
-                              <FlowPane fx:id="tagBox" hgap="10.0" maxHeight="-Infinity" rowValignment="BASELINE" vgap="10.0" BorderPane.alignment="CENTER_LEFT">
-                                 <BorderPane.margin>
-                                    <Insets left="3.0" right="3.0" top="-20.0" />
-                                 </BorderPane.margin>
-                              </FlowPane>
-                           </bottom>
-                        </BorderPane>
-                     </content>
-                  </Tab>
-                  <Tab closable="false" text="Filter">
-                     <content>
-                        <BorderPane prefHeight="0.0" prefWidth="767.0" />
-                     </content>
-                  </Tab>
-                  <Tab closable="false" text="Search">
-                     <content>
-                        <BorderPane prefHeight="0.0" prefWidth="767.0" />
-                     </content>
-                  </Tab>
-               </tabs>
-               <opaqueInsets>
-                  <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-               </opaqueInsets>
-            </TabPane>
-         </children>
+      <TabPane fx:id="tabs" cacheShape="false" centerShape="false" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT" pickOnBounds="false" rotateGraphic="true" scaleShape="false" tabClosingPolicy="UNAVAILABLE" tabMaxHeight="10000.0" tabMaxWidth="10000.0" tabMinHeight="30.0" tabMinWidth="100.0" VBox.vgrow="NEVER">
+         <tabs>
+            <Tab closable="false" text="Tag Selectection">
+               <content>
+                  <BorderPane prefHeight="0.0" prefWidth="767.0">
+                     <bottom>
+                        <FlowPane fx:id="tagBox" hgap="10.0" maxHeight="-Infinity" rowValignment="BASELINE" vgap="10.0">
+                           <BorderPane.margin>
+                              <Insets left="3.0" right="3.0" top="-20.0" />
+                           </BorderPane.margin>
+                        </FlowPane>
+                     </bottom>
+                     <padding>
+                        <Insets top="40.0" />
+                     </padding>
+                  </BorderPane>
+               </content>
+            </Tab>
+            <Tab closable="false" text="Filter">
+               <content>
+                  <BorderPane prefHeight="0.0" prefWidth="767.0">
+                     <padding>
+                        <Insets top="40.0" />
+                     </padding></BorderPane>
+               </content>
+            </Tab>
+            <Tab closable="false" text="Search">
+               <content>
+                  <BorderPane prefHeight="0.0" prefWidth="767.0">
+                     <padding>
+                        <Insets top="40.0" />
+                     </padding></BorderPane>
+               </content>
+            </Tab>
+         </tabs>
+         <opaqueInsets>
+            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+         </opaqueInsets>
          <VBox.margin>
             <Insets left="20.0" right="20.0" />
          </VBox.margin>
-      </VBox>
+      </TabPane>
       <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
          <VBox.margin>
             <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
