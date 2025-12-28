@@ -4,7 +4,6 @@ import art.merls.sessiontoolmaven.data.Tag;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.Pane;
 
-import java.util.List;
 
 public class TagToggleButten<T extends Pane> {
     private final Tag tag;

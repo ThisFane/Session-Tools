@@ -9,18 +9,12 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.geometry.Insets;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
-import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.control.skin.TabPaneSkin;
 import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -38,7 +32,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.function.UnaryOperator;
 
@@ -210,8 +203,6 @@ public class SessionToolController implements Initializable {
         }
         
         
-    
-        
         loadWindowLabel();
         loadNotes();
         loadTags();
@@ -221,12 +212,15 @@ public class SessionToolController implements Initializable {
     }
     
     private void loadWindowLabel() {
-        if (!SystemUtils.IS_OS_LINUX) {
+        if (SystemUtils.IS_OS_LINUX) {
             titelLabel.setText("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
-        } else if(this.sessionComboBox.getScene() != null && this.sessionComboBox.getScene().getWindow() instanceof Stage stage){
-            stage.setTitle("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
+        } else{
+            Platform.runLater(() -> {
+                if (this.campaignComboBox.getScene() != null && this.campaignComboBox.getScene().getWindow() instanceof Stage stage) {
+                    stage.setTitle("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
+                }
+            });
         }
-        
     }
     
     private void updateTeamPoolVisibility(){
