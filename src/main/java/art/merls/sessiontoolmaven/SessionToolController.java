@@ -212,7 +212,7 @@ public class SessionToolController implements Initializable {
     }
     
     private void loadWindowLabel() {
-        if (SystemUtils.IS_OS_LINUX) {
+        if (!SystemUtils.IS_OS_LINUX) {
             titelLabel.setText("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
         } else{
             Platform.runLater(() -> {
