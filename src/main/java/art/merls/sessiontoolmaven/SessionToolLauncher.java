@@ -35,7 +35,7 @@ public class SessionToolLauncher extends Application{
         
         scene.getStylesheets().add(getClass().getResource("flat.css").toExternalForm());
         
-        stage.setMinHeight(450);
+        stage.setMinHeight(550);
         stage.setMinWidth(500);
         stage.setTitle("SessionTool");
         

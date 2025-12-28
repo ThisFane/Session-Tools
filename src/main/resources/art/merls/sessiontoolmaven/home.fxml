@@ -136,7 +136,7 @@
             <Insets left="20.0" right="20.0" />
          </VBox.margin>
       </HBox>
-      <VBox alignment="CENTER_RIGHT">
+      <VBox alignment="CENTER_RIGHT" minWidth="100.0" VBox.vgrow="NEVER">
          <children>
             <TabPane fx:id="tabs" cacheShape="false" centerShape="false" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT" pickOnBounds="false" rotateGraphic="true" scaleShape="false" tabClosingPolicy="UNAVAILABLE" tabMaxHeight="10000.0" tabMaxWidth="10000.0" tabMinHeight="30.0" tabMinWidth="100.0" VBox.vgrow="NEVER">
                <tabs>
