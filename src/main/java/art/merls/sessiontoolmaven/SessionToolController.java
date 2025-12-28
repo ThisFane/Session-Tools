@@ -69,9 +69,11 @@ public class SessionToolController implements Initializable {
     @FXML
     private VBox mainBox;
     
-    
     @FXML
     private MenuBar menuBar;
+    
+    @FXML
+    private TabPane tabs;
     
     private List<TagToggleButten> tagToggleButtons = new ArrayList<>();
     private double xOffset = 0;
@@ -281,6 +283,7 @@ public class SessionToolController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         load();
         //Font.getFamilies().forEach(System.out::println);
+        
         
         mainBox.getChildren().remove(menuBar);
         

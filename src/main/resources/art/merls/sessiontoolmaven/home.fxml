@@ -8,6 +8,8 @@
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
@@ -134,15 +136,39 @@
             <Insets left="20.0" right="20.0" />
          </VBox.margin>
       </HBox>
-      <BorderPane prefHeight="0.0" prefWidth="767.0">
-         <bottom>
-            <FlowPane fx:id="tagBox" hgap="10.0" maxHeight="-Infinity" rowValignment="BASELINE" vgap="10.0" BorderPane.alignment="CENTER">
-               <BorderPane.margin>
-                  <Insets left="20.0" right="20.0" />
-               </BorderPane.margin>
-            </FlowPane>
-         </bottom>
-      </BorderPane>
+      <TabPane fx:id="tabs" minWidth="-Infinity" nodeOrientation="LEFT_TO_RIGHT" rotateGraphic="true" tabClosingPolicy="UNAVAILABLE" tabMaxHeight="1000.0" tabMaxWidth="1000.0" tabMinHeight="30.0" tabMinWidth="100.0" VBox.vgrow="ALWAYS">
+         <tabs>
+            <Tab closable="false" text="Tag Selectection">
+               <content>
+                  <BorderPane prefHeight="0.0" prefWidth="767.0">
+                     <bottom>
+                        <FlowPane fx:id="tagBox" hgap="10.0" maxHeight="-Infinity" rowValignment="BASELINE" vgap="10.0" BorderPane.alignment="CENTER_LEFT">
+                           <BorderPane.margin>
+                              <Insets left="3.0" right="3.0" top="-20.0" />
+                           </BorderPane.margin>
+                        </FlowPane>
+                     </bottom>
+                  </BorderPane>
+               </content>
+            </Tab>
+            <Tab closable="false" text="Filter">
+               <content>
+                  <BorderPane prefHeight="0.0" prefWidth="767.0" />
+               </content>
+            </Tab>
+            <Tab closable="false" text="Search">
+               <content>
+                  <BorderPane prefHeight="0.0" prefWidth="767.0" />
+               </content>
+            </Tab>
+         </tabs>
+         <VBox.margin>
+            <Insets left="20.0" right="20.0" />
+         </VBox.margin>
+         <opaqueInsets>
+            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+         </opaqueInsets>
+      </TabPane>
       <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
          <VBox.margin>
             <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />

@@ -303,3 +303,35 @@
     -fx-icon-color: white;
     -fx-fill: white;
 }
+
+
+/* Make the header area transparent */
+.tab-pane .tab-header-area,
+.tab-pane .tab-header-background,
+.tab-pane .headers-region {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+}
+
+/* All tabs */
+.tab-pane .tab {
+    -fx-background-color: #2b2b2b;
+    -fx-background-radius: 0;
+
+    -fx-border-color: #555;
+    -fx-border-radius: 0;
+    -fx-background-insets: 0;
+    -fx-border-width: 1 1 2 1;
+}
+
+/* First tab keeps full border intact */
+.tab-pane .tab:first-child {
+    -fx-border-insets: 0;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: #2b2b2b;
+    -fx-border-color: #555 #555 #7b3fe4 #555;
+    -fx-border-width: 1 1 2 1;
+}
