@@ -246,7 +246,7 @@ public class SessionToolController implements Initializable {
     }
     
     private void resetTagToggleButtons() {
-        for (var tagToggleButton : tagToggleButtons) {
+        for (var tagToggleButton : new ArrayList<>(tagToggleButtons)) {
             tagToggleButton.getToggleButton().setSelected(false);
         }
     }

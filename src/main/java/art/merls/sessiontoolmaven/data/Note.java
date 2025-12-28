@@ -7,6 +7,7 @@ import javafx.scene.paint.Color;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -111,6 +112,10 @@ public class Note {
     
     public void setColor(String color) {
         this.color = color;
+    }
+    
+    public boolean hasTag(final Collection<Tag> tags) {
+        return tags.stream().anyMatch(noteTags::contains);
     }
     
 }
