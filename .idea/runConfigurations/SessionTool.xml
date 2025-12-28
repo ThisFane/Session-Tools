@@ -2,6 +2,7 @@
   <configuration default="false" name="SessionTool" type="Application" factoryName="Application">
     <option name="MAIN_CLASS_NAME" value="art.merls.sessiontoolmaven.SessionToolLauncher" />
     <module name="SessionToolMaven" />
+    <option name="VM_PARAMETERS" value="-Djavafx.suppressPreviewWarning=true -Djavafx.enablePreview=true" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>
