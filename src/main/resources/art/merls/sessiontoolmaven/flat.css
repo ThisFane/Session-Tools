@@ -286,3 +286,20 @@
     -fx-border-radius: 0;
     -fx-border-color: #555;
 }
+
+
+#headerBar {
+    -fx-background-color: -fx-base;
+    -fx-text-fill: white;
+    -fx-base: #2b2b2b;
+}
+
+#header-bar .menu-bar {
+    -fx-background-color: transparent;
+}
+
+#headerBar .button {
+    -fx-background-color: #000000;
+    -fx-icon-color: white;
+    -fx-fill: white;
+}

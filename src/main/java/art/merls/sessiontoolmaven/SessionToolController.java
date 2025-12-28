@@ -8,6 +8,7 @@ import com.google.gson.GsonBuilder;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -15,6 +16,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.stage.Modality;
@@ -64,8 +66,16 @@ public class SessionToolController implements Initializable {
     @FXML
     private FlowPane tagBox;
     
+    @FXML
+    private VBox mainBox;
+    
+    
+    @FXML
+    private MenuBar menuBar;
     
     private List<TagToggleButten> tagToggleButtons = new ArrayList<>();
+    private double xOffset = 0;
+    private double yOffset = 0;
     
     public void close(){
        System.exit(0);
@@ -271,6 +281,13 @@ public class SessionToolController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         load();
         //Font.getFamilies().forEach(System.out::println);
+        
+        mainBox.getChildren().remove(menuBar);
+        
+        var headerBar = new HeaderBar();
+        headerBar.setId("headerBar");
+        mainBox.getChildren().addFirst(headerBar);
+        headerBar.setLeading(menuBar);
         
         createNoteButton.setDisable(true);
         
