@@ -138,7 +138,7 @@
       </HBox>
       <VBox alignment="CENTER_RIGHT">
          <children>
-            <TabPane fx:id="tabs" cacheShape="false" centerShape="false" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT" pickOnBounds="false" rotateGraphic="true" scaleShape="false" tabClosingPolicy="UNAVAILABLE" tabMaxHeight="10000.0" tabMaxWidth="10000.0" tabMinHeight="30.0" tabMinWidth="100.0">
+            <TabPane fx:id="tabs" cacheShape="false" centerShape="false" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT" pickOnBounds="false" rotateGraphic="true" scaleShape="false" tabClosingPolicy="UNAVAILABLE" tabMaxHeight="10000.0" tabMaxWidth="10000.0" tabMinHeight="30.0" tabMinWidth="100.0" VBox.vgrow="NEVER">
                <tabs>
                   <Tab closable="false" text="Tag Selectection">
                      <content>

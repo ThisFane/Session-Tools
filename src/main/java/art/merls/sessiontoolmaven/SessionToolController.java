@@ -25,6 +25,7 @@ import javafx.scene.text.Text;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
+import org.apache.commons.lang3.SystemUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.FileWriter;
@@ -217,7 +218,13 @@ public class SessionToolController implements Initializable {
     }
     
     private void loadWindowLabel() {
-        titelLabel.setText("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
+        if (!SystemUtils.IS_OS_LINUX) {
+            titelLabel.setText("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
+        } else {
+            var stage = (Stage) sessionComboBox.getScene().getWindow();
+            stage.setTitle("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
+        }
+        
     }
     
     private void updateTeamPoolVisibility(){
