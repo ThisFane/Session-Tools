@@ -75,7 +75,8 @@ public class SessionToolController implements Initializable {
     private List<TagToggleButten> tagToggleButtons = new ArrayList<>();
     private double xOffset = 0;
     private double yOffset = 0;
-    private static Label titelLabel;
+    private static Label titelLabel =  new Label();
+    
     
     public void close(){
        System.exit(0);
@@ -212,12 +213,13 @@ public class SessionToolController implements Initializable {
     }
     
     private void loadWindowLabel() {
+        var windowTitel = SceneSetupUtil.getDefaultTitle() + " • " + campaignComboBox.getSelectionModel().getSelectedItem().getName();
         if (!SystemUtils.IS_OS_LINUX) {
-            titelLabel.setText("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
+            titelLabel.setText(windowTitel);
         } else{
             Platform.runLater(() -> {
                 if (this.campaignComboBox.getScene() != null && this.campaignComboBox.getScene().getWindow() instanceof Stage stage) {
-                    stage.setTitle("Session Tool • " + campaignComboBox.getSelectionModel().getSelectedItem().getName());
+                    stage.setTitle(windowTitel);
                 }
             });
         }
@@ -305,7 +307,9 @@ public class SessionToolController implements Initializable {
         
         mainBox.getChildren().remove(menuBar);
         
-        titelLabel = new Label("Session Tool");
+        if (!SystemUtils.IS_OS_LINUX) {
+            titelLabel.setText("Session Tool");
+        }
         
         var headerBar = new HeaderBar();
         headerBar.setId("headerBar");

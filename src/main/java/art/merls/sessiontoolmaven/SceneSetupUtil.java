@@ -5,6 +5,7 @@ import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 public class SceneSetupUtil {
+    private static final String DEFAULT_TITLE = "Session Tool";
     
     public static void setAppIcon(Stage stage){
         var url = SceneSetupUtil.class.getResource("/art/merls/sessiontoolmaven/icon.png");
@@ -13,7 +14,9 @@ public class SceneSetupUtil {
     }
     
     
-    
+    public static String getDefaultTitle(){
+        return DEFAULT_TITLE;
+    }
     
 
 }
