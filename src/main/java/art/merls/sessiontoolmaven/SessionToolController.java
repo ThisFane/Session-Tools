@@ -33,6 +33,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 
 public class SessionToolController implements Initializable {
@@ -61,8 +62,11 @@ public class SessionToolController implements Initializable {
     @FXML
     private TabPane tabs;
     @FXML
-    private HBox filterTab;
+    private FlowPane filterTabContent;
+    @FXML
+    private Tab filterTab;
     private final List<TagToggleButten> tagToggleButtons = new ArrayList<>();
+    private final List<TagToggleButten> tagFilterButtons = new ArrayList<>();
     private final double xOffset = 0;
     private final double yOffset = 0;
     
@@ -129,12 +133,32 @@ public class SessionToolController implements Initializable {
         
         resetButton.setMinWidth(50);
         resetButton.setStyle("-fx-font-size: 14px;");
-        resetButton.setOnAction(event -> resetTagToggleButtons());
+        resetButton.setOnAction(event -> resetTagToggleButtons(tagToggleButtons));
         tagBox.getChildren().add(resetButton);
         if (campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags() != null) {
             List<String> tags = new ArrayList<>();
             for (var tag : campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags()) {
                 tagToggleButtons.add(new TagToggleButten(tag, tagBox, this));
+            }
+        }
+    }
+    
+    private void loadFilterTags() {
+        filterTabContent.getChildren().clear();
+        var resetButton = new Button("Clear");
+        var tooltip = new Tooltip("Resets tags selection");
+        tooltip.setShowDelay(javafx.util.Duration.millis(500));
+        
+        resetButton.setTooltip(tooltip);
+        
+        resetButton.setMinWidth(50);
+        resetButton.setStyle("-fx-font-size: 14px;");
+        resetButton.setOnAction(event -> resetTagToggleButtons(tagFilterButtons));
+        filterTabContent.getChildren().add(resetButton);
+        if (campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags() != null) {
+            List<String> tags = new ArrayList<>();
+            for (var tag : campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags()) {
+                tagFilterButtons.add(new TagToggleButten(tag, filterTabContent, this));
             }
         }
     }
@@ -155,12 +179,7 @@ public class SessionToolController implements Initializable {
     }
     
     private void loadNotes() {
-        if (getSelectedSession() == null) return;
-        var notes = getSelectedSession().getNotes();
-        noteAnchor.getChildren().clear();
-        for (Note note : notes) {
-            new NoteBox<>(note, noteAnchor, this);
-        }
+        NoteManager.load(getSelectedSession(), noteAnchor,this);
     }
     
     
@@ -193,8 +212,9 @@ public class SessionToolController implements Initializable {
         
         
         loadWindowLabel();
-        loadNotes();
+        loadFilterTags();
         loadTags();
+        loadNotes();
         reloadTeamPool();
         updateTeamPoolVisibility();
         save();
@@ -235,31 +255,11 @@ public class SessionToolController implements Initializable {
     }
     
     @FXML
-    public void saveNote() {
-        if (noteInputField.getText().isEmpty()) return;
-        var updatedSession = getSelectedSession();
-        
-        if (updatedSession == null) {
-            createSession();
-            updatedSession = getSelectedSession();
-        }
-        
-        List<Tag> tags = new ArrayList<>();
-        for (var tagToggleButton : tagToggleButtons) {
-            if (tagToggleButton.getToggleButton().isSelected()) {
-                tags.add(tagToggleButton.getTag());
-            }
-        }
-        
-        
-        updatedSession.addNote(noteInputField.getText(), tags);
-        
-        reloadData();
-        resetTagToggleButtons();
-        noteInputField.clear();
+    public void createNote() {
+       NoteManager.create(noteInputField, getSelectedSession(), tagToggleButtons, this);
     }
     
-    private void resetTagToggleButtons() {
+    public void resetTagToggleButtons(List<TagToggleButten> tagToggleButtons) {
         for (var tagToggleButton : new ArrayList<>(tagToggleButtons)) {
             tagToggleButton.getToggleButton().setSelected(false);
         }
@@ -286,6 +286,7 @@ public class SessionToolController implements Initializable {
         load();
         //Font.getFamilies().forEach(System.out::println);
         
+      
         
         Platform.runLater(() -> {
             tabs.lookupAll(".tab-header-area").forEach(node -> {
@@ -354,13 +355,17 @@ public class SessionToolController implements Initializable {
         };
         
         noteInputField.setTextFormatter(new TextFormatter<>(filter));
-        for (var tagToggleButton : tagToggleButtons) {
-            tagToggleButton.getToggleButton().selectedProperty().addListener(event -> onTagSelection());
+        
+        for (var tagToggleButton : tagFilterButtons) {
+            tagToggleButton.getToggleButton().selectedProperty().addListener(event -> onTagFilterSelection());
         }
+        
     }
     
-    private void onTagSelection() {
-        System.err.println("Error: Tag selection changed. This should maybe do something");
+    
+    
+    private void onTagFilterSelection() {
+        reloadData();
     }
     
     

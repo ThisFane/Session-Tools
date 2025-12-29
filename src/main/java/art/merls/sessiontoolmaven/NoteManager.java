@@ -1,0 +1,50 @@
+package art.merls.sessiontoolmaven;
+
+import art.merls.sessiontoolmaven.data.Note;
+import art.merls.sessiontoolmaven.data.Session;
+import art.merls.sessiontoolmaven.data.Tag;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.Pane;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class NoteManager {
+    
+    public static <T extends Pane> void load(Session selectedSession, T noteAnchor, SessionToolController sessionToolController){
+        if (selectedSession == null) return;
+        var notes = selectedSession.getNotes();
+        noteAnchor.getChildren().clear();
+        for (Note note : notes) {
+            new NoteBox<>(note, noteAnchor, sessionToolController);
+        }
+    }
+    
+    
+    public static void create(@NotNull TextField noteInputField, Session selectedSession, List<TagToggleButten> tagToggleButtons, SessionToolController sessionToolController){
+        if (noteInputField.getText().isEmpty()) return;
+        var updatedSession = selectedSession;
+        
+        if (updatedSession == null) {
+            sessionToolController.createSession();
+            updatedSession = sessionToolController.getSelectedSession();
+        }
+        
+        List<Tag> tags = new ArrayList<>();
+        for (var tagToggleButton : tagToggleButtons) {
+            if (tagToggleButton.getToggleButton().isSelected()) {
+                tags.add(tagToggleButton.getTag());
+            }
+        }
+        
+        
+        updatedSession.addNote(noteInputField.getText(), tags);
+        
+        sessionToolController.reloadData();
+        sessionToolController.resetTagToggleButtons(tagToggleButtons);
+        noteInputField.clear();
+    }
+    
+    
+}

@@ -55,4 +55,8 @@ public class Tag {
         return java.util.Objects.equals(name, tag.name);
     }
     
+    @Override
+    public String toString() {
+        return getName();
+    }
 }

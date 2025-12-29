@@ -37,7 +37,7 @@ public class SessionToolLauncher extends Application{
         
         stage.setMinHeight(600);
         stage.setMinWidth(500);
-        stage.setTitle("SessionTool");
+        stage.setTitle(SceneSetupUtil.getDefaultTitle());
         
         if (!SystemUtils.IS_OS_LINUX) {
             stage.initStyle(StageStyle.EXTENDED);
