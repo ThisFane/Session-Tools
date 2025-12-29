@@ -36,50 +36,38 @@ import java.util.ResourceBundle;
 import java.util.function.UnaryOperator;
 
 public class SessionToolController implements Initializable {
-
+    
+    private static final Label titelLabel = new Label();
     @FXML
     private Button createNoteButton;
-
     @FXML
     private TextField noteInputField;
-
     @FXML
     private ComboBox<Campaign> campaignComboBox;
-
     @FXML
     private ComboBox<Session> sessionComboBox;
-    
-
     @FXML
     private Text teamPool;
-    
-    
     @FXML
     private VBox noteAnchor;
-    
     @FXML
     private HBox teamPoolBox;
-    
     @FXML
     private FlowPane tagBox;
-    
     @FXML
     private VBox mainBox;
-    
     @FXML
     private MenuBar menuBar;
-    
     @FXML
     private TabPane tabs;
+    @FXML
+    private HBox filterTab;
+    private final List<TagToggleButten> tagToggleButtons = new ArrayList<>();
+    private final double xOffset = 0;
+    private final double yOffset = 0;
     
-    private List<TagToggleButten> tagToggleButtons = new ArrayList<>();
-    private double xOffset = 0;
-    private double yOffset = 0;
-    private static Label titelLabel =  new Label();
-    
-    
-    public void close(){
-       System.exit(0);
+    public void close() {
+        System.exit(0);
     }
     
     
@@ -103,10 +91,10 @@ public class SessionToolController implements Initializable {
         popup.showAndWait();
         reloadData();
     }
-
+    
     
     @FXML
-    public void onCampaignSelection(){
+    public void onCampaignSelection() {
         clearSessionSelection();
         Campaign selectedCampaign = getSelectedCampaign();
         if (selectedCampaign == null) return;
@@ -145,15 +133,15 @@ public class SessionToolController implements Initializable {
         tagBox.getChildren().add(resetButton);
         if (campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags() != null) {
             List<String> tags = new ArrayList<>();
-            for (var tag : campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags()){
-                tagToggleButtons.add(new TagToggleButten(tag,tagBox,this));
+            for (var tag : campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags()) {
+                tagToggleButtons.add(new TagToggleButten(tag, tagBox, this));
             }
         }
     }
     
     
-    public void onSessionSelection(){
-        if(campaignComboBox == null) return;
+    public void onSessionSelection() {
+        if (campaignComboBox == null) return;
         if (getSelectedSession() == null) {
             noteAnchor.getChildren().clear();
             return;
@@ -170,17 +158,17 @@ public class SessionToolController implements Initializable {
         if (getSelectedSession() == null) return;
         var notes = getSelectedSession().getNotes();
         noteAnchor.getChildren().clear();
-        for(Note note : notes) {
+        for (Note note : notes) {
             new NoteBox<>(note, noteAnchor, this);
         }
     }
     
     
-    public void createSession(){
-        if(campaignComboBox == null) return;
+    public void createSession() {
+        if (campaignComboBox == null) return;
         Campaign selectedCampaign = getSelectedCampaign();
         if (selectedCampaign == null) return;
-
+        
         Session newSession = new Session();
         selectedCampaign.addSession(newSession);
         
@@ -191,10 +179,10 @@ public class SessionToolController implements Initializable {
     
     public void reloadData() {
         if (campaignComboBox.getItems().isEmpty()) return;
-    
+        
         var selectedCampaign = getSelectedCampaign();
         if (selectedCampaign == null) return;
-    
+        
         var currentSession = getSelectedSession();
         
         sessionComboBox.getSelectionModel().clearSelection();
@@ -216,7 +204,7 @@ public class SessionToolController implements Initializable {
         var windowTitel = SceneSetupUtil.getDefaultTitle() + " • " + campaignComboBox.getSelectionModel().getSelectedItem().getName();
         if (!SystemUtils.IS_OS_LINUX) {
             titelLabel.setText(windowTitel);
-        } else{
+        } else {
             Platform.runLater(() -> {
                 if (this.campaignComboBox.getScene() != null && this.campaignComboBox.getScene().getWindow() instanceof Stage stage) {
                     stage.setTitle(windowTitel);
@@ -225,7 +213,7 @@ public class SessionToolController implements Initializable {
         }
     }
     
-    private void updateTeamPoolVisibility(){
+    private void updateTeamPoolVisibility() {
         boolean isVisible = getSelectedCampaign().isTeamVisible();
         
         teamPoolBox.setVisible(isVisible);
@@ -241,7 +229,7 @@ public class SessionToolController implements Initializable {
     
     
     @FXML
-    private void onToggleTeamPool(){
+    private void onToggleTeamPool() {
         getSelectedCampaign().setTeamVisible(!getSelectedCampaign().isTeamVisible());
         reloadData();
     }
@@ -277,16 +265,16 @@ public class SessionToolController implements Initializable {
         }
     }
     
- 
+    
     @FXML
-    public void removeTeam(){
+    public void removeTeam() {
         var updatedSession = getSelectedSession();
         updatedSession.reduceTeamPool();
         reloadData();
     }
     
     @FXML
-    public void addTeam(){
+    public void addTeam() {
         var updatedSession = getSelectedSession();
         updatedSession.increaseTeamPool();
         reloadData();
@@ -345,7 +333,7 @@ public class SessionToolController implements Initializable {
             }
         });
         
-   
+        
         if (!campaignComboBox.getItems().isEmpty()) {
             campaignComboBox.getSelectionModel().selectFirst();
             Campaign selected = getSelectedCampaign();
@@ -354,7 +342,7 @@ public class SessionToolController implements Initializable {
                 sessionComboBox.getSelectionModel().selectLast();
             }
         }
-       
+        
         sessionComboBox.setVisibleRowCount(20);
         reloadData();
         
@@ -371,7 +359,7 @@ public class SessionToolController implements Initializable {
         }
     }
     
-    private void onTagSelection(){
+    private void onTagSelection() {
         System.err.println("Error: Tag selection changed. This should maybe do something");
     }
     
@@ -382,15 +370,15 @@ public class SessionToolController implements Initializable {
     
     
     @FXML
-    public void openDataFolder(){
+    public void openDataFolder() {
     
     }
     
     
-    public boolean isCampaignNameIsUnique(String name){
+    public boolean isCampaignNameIsUnique(String name) {
         return campaignComboBox.getItems().stream()
-                              .map(Campaign::getName)
-                              .noneMatch(existingName -> existingName.equalsIgnoreCase(name));
+                       .map(Campaign::getName)
+                       .noneMatch(existingName -> existingName.equalsIgnoreCase(name));
     }
     
     /**
@@ -404,7 +392,7 @@ public class SessionToolController implements Initializable {
     
     /**
      * Clears the current selection of sessions in the sessionComboBox.
-     *
+     * <p>
      * This method removes all items from the sessionComboBox's item list,
      * effectively resetting any previously selected sessions.
      */
@@ -425,8 +413,9 @@ public class SessionToolController implements Initializable {
      * Populates the sessionComboBox with the provided list of sessions.
      * This method adds all items from the given session list to the sessionComboBox's item list.
      *
-     * @param sessions the list of Session objects to be added to the sessionComboBox.
-     *                 Must not be null and should contain valid Session instances.
+     * @param sessions
+     *         the list of Session objects to be added to the sessionComboBox.
+     *         Must not be null and should contain valid Session instances.
      */
     private void addSessionsToSessionSelection(List<Session> sessions) {
         sessionComboBox.getItems().addAll(sessions);
@@ -435,15 +424,16 @@ public class SessionToolController implements Initializable {
     /**
      * Retrieves the list of sessions associated with the specified campaign.
      *
-     * @param selectedCampaign The campaign from which to retrieve the list of sessions.
-     *                         Must not be null.
+     * @param selectedCampaign
+     *         The campaign from which to retrieve the list of sessions.
+     *         Must not be null.
      * @return A list of Session objects associated with the given campaign.
      */
     private List<Session> getSessions(@NotNull Campaign selectedCampaign) {
         return selectedCampaign.getSessions();
     }
-
-    public void addCampaign(Campaign campaign){
+    
+    public void addCampaign(Campaign campaign) {
         if (campaign == null) return;
         campaignComboBox.getItems().add(campaign);
         campaignComboBox.getSelectionModel().select(campaign);
@@ -451,7 +441,7 @@ public class SessionToolController implements Initializable {
     }
     
     
-    public void save(){
+    public void save() {
         Path path = Paths.get("campaign/gson/");
         if (!Files.exists(path)) {
             try {
@@ -461,11 +451,12 @@ public class SessionToolController implements Initializable {
             }
         }
         var gson = new GsonBuilder()
-                .registerTypeAdapter(LocalDateTime.class, (com.google.gson.JsonSerializer<LocalDateTime>)
-                                                                  (src, typeOfSrc, context) -> new com.google.gson.JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)))
-                .setPrettyPrinting()
-                .create();
-
+                           .registerTypeAdapter(
+                                   LocalDateTime.class, (com.google.gson.JsonSerializer<LocalDateTime>)
+                                                                (src, typeOfSrc, context) -> new com.google.gson.JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)))
+                           .setPrettyPrinting()
+                           .create();
+        
         try (var writer = new FileWriter("campaign/gson/data.json")) {
             var data = campaignComboBox.getItems();
             gson.toJson(data, writer);
@@ -475,10 +466,11 @@ public class SessionToolController implements Initializable {
     }
     
     
-    public void load(){
+    public void load() {
         var gson = new GsonBuilder()
-                           .registerTypeAdapter(LocalDateTime.class, (com.google.gson.JsonDeserializer<LocalDateTime>) (json, typeOfT, context) ->
-                                                                                                                               LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME))
+                           .registerTypeAdapter(
+                                   LocalDateTime.class, (com.google.gson.JsonDeserializer<LocalDateTime>) (json, typeOfT, context) ->
+                                                                                                                  LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME))
                            .create();
         
         var filePath = Paths.get("campaign/gson/data.json");
@@ -488,7 +480,8 @@ public class SessionToolController implements Initializable {
         }
         
         try (var reader = Files.newBufferedReader(filePath)) {
-            java.lang.reflect.Type listType = new com.google.gson.reflect.TypeToken<ArrayList<Campaign>>() {}.getType();
+            java.lang.reflect.Type listType = new com.google.gson.reflect.TypeToken<ArrayList<Campaign>>() {
+            }.getType();
             List<Campaign> campaigns = gson.fromJson(reader, listType);
             
             if (campaigns != null) {
@@ -500,6 +493,6 @@ public class SessionToolController implements Initializable {
         }
     }
     
-  
+    
     
 }

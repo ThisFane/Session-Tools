@@ -159,7 +159,10 @@
                   <BorderPane prefHeight="0.0" prefWidth="767.0">
                      <padding>
                         <Insets top="40.0" />
-                     </padding></BorderPane>
+                     </padding>
+                     <bottom>
+                        <HBox fx:id="filterTab" prefHeight="100.0" prefWidth="200.0" BorderPane.alignment="CENTER" />
+                     </bottom></BorderPane>
                </content>
             </Tab>
             <Tab closable="false" text="Search">
