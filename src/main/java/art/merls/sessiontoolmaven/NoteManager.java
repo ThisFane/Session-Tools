@@ -47,4 +47,9 @@ public class NoteManager {
     }
     
     
+    public static <T extends Pane> void clearNotes(@NotNull T noteParent){
+        noteParent.getChildren().clear();
+    }
+    
+    
 }

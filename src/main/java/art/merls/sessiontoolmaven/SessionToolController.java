@@ -167,7 +167,7 @@ public class SessionToolController implements Initializable {
     public void onSessionSelection() {
         if (campaignComboBox == null) return;
         if (getSelectedSession() == null) {
-            noteAnchor.getChildren().clear();
+            NoteManager.clearNotes(noteAnchor);
             return;
         }
         reloadData();
