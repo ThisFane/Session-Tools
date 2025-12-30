@@ -1,6 +1,8 @@
-package art.merls.sessiontoolmaven;
+package art.merls.sessiontoolmaven.ui;
 
+import art.merls.sessiontoolmaven.SessionToolController;
 import art.merls.sessiontoolmaven.data.Note;
+import art.merls.sessiontoolmaven.util.SceneSetupUtil;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;

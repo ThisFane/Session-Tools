@@ -1,9 +1,11 @@
 package art.merls.sessiontoolmaven;
 
 import art.merls.sessiontoolmaven.data.Campaign;
-import art.merls.sessiontoolmaven.data.Note;
 import art.merls.sessiontoolmaven.data.Session;
-import art.merls.sessiontoolmaven.data.Tag;
+import art.merls.sessiontoolmaven.ui.TagToggleButten;
+import art.merls.sessiontoolmaven.util.CampaignManager;
+import art.merls.sessiontoolmaven.util.NoteManager;
+import art.merls.sessiontoolmaven.util.SceneSetupUtil;
 import com.google.gson.GsonBuilder;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -33,7 +35,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
-import java.util.Set;
 import java.util.function.UnaryOperator;
 
 public class SessionToolController implements Initializable {
@@ -76,51 +77,13 @@ public class SessionToolController implements Initializable {
     
     
     public void createCampaignDialog() throws IOException {
-        var fxmlLoader = new FXMLLoader();
-        URL url = getClass().getResource("createCampaignDialog.fxml");
-        fxmlLoader.setLocation(url);
-        
-        Stage popup = new Stage();
-        Parent root = fxmlLoader.load();
-        var scene = new Scene(root);
-        scene.getStylesheets().add(getClass().getResource("flat.css").toExternalForm());
-        
-        popup.setUserData(this);
-        popup.setResizable(false);
-        popup.setScene(scene);
-        popup.initModality(Modality.APPLICATION_MODAL);
-        popup.initOwner(noteAnchor.getScene().getWindow());
-        SceneSetupUtil.setAppIcon(popup);
-        popup.setTitle("Create Campaign");
-        popup.showAndWait();
-        reloadData();
+        CampaignManager.openCreateCampaignDialog(this,noteAnchor);
     }
     
     
     @FXML
     public void onCampaignSelection() {
-        clearSessionSelection();
-        Campaign selectedCampaign = getSelectedCampaign();
-        if (selectedCampaign == null) return;
-        if (getSessions(selectedCampaign) == null) return;
-        List<Session> sessions = getSessions(selectedCampaign);
-        addSessionsToSessionSelection(sessions);
-        
-        sessionComboBox.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(Session session) {
-                return "Session " + sessions.indexOf(session) + " - " + session.getDate().format(DateTimeFormatter.ofPattern("dd MMMM yyyy"));
-            }
-            
-            @Override
-            public Session fromString(String s) {
-                return null;
-            }
-        });
-        
-        sessionComboBox.getSelectionModel().selectLast();
-        
-        reloadData();
+        CampaignManager.onCampaignSelection(this,sessionComboBox);
     }
     
     private void loadTags() {
@@ -401,7 +364,7 @@ public class SessionToolController implements Initializable {
      * This method removes all items from the sessionComboBox's item list,
      * effectively resetting any previously selected sessions.
      */
-    private void clearSessionSelection() {
+    public void clearSessionSelection() {
         sessionComboBox.getItems().clear();
     }
     
@@ -422,7 +385,7 @@ public class SessionToolController implements Initializable {
      *         the list of Session objects to be added to the sessionComboBox.
      *         Must not be null and should contain valid Session instances.
      */
-    private void addSessionsToSessionSelection(List<Session> sessions) {
+    public void addSessionsToSessionSelection(List<Session> sessions) {
         sessionComboBox.getItems().addAll(sessions);
     }
     
@@ -434,7 +397,7 @@ public class SessionToolController implements Initializable {
      *         Must not be null.
      * @return A list of Session objects associated with the given campaign.
      */
-    private List<Session> getSessions(@NotNull Campaign selectedCampaign) {
+    public List<Session> getSessions(@NotNull Campaign selectedCampaign) {
         return selectedCampaign.getSessions();
     }
     

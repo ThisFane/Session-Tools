@@ -1,6 +1,5 @@
-package art.merls.sessiontoolmaven;
+package art.merls.sessiontoolmaven.util;
 
-import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
 

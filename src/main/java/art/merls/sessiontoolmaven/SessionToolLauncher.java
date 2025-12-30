@@ -1,6 +1,7 @@
 package art.merls.sessiontoolmaven;
 
 
+import art.merls.sessiontoolmaven.util.SceneSetupUtil;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;

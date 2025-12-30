@@ -1,5 +1,8 @@
-package art.merls.sessiontoolmaven;
+package art.merls.sessiontoolmaven.util;
 
+import art.merls.sessiontoolmaven.ui.NoteBox;
+import art.merls.sessiontoolmaven.SessionToolController;
+import art.merls.sessiontoolmaven.ui.TagToggleButten;
 import art.merls.sessiontoolmaven.data.Note;
 import art.merls.sessiontoolmaven.data.Session;
 import art.merls.sessiontoolmaven.data.Tag;
@@ -21,7 +24,6 @@ public class NoteManager {
         }
     }
     
-    
     public static void create(@NotNull TextField noteInputField, Session selectedSession, List<TagToggleButten> tagToggleButtons, SessionToolController sessionToolController){
         if (noteInputField.getText().isEmpty()) return;
         var updatedSession = selectedSession;
@@ -37,7 +39,6 @@ public class NoteManager {
                 tags.add(tagToggleButton.getTag());
             }
         }
-        
         
         updatedSession.addNote(noteInputField.getText(), tags);
         
