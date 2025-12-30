@@ -125,7 +125,7 @@ public class SessionToolController implements Initializable {
     
     
     public void onSessionSelection() {
-        SessionManager.select(campaignComboBox, noteAnchor,this);
+        SessionManager.select(getSelectedSession(), campaignComboBox, noteAnchor,this);
     }
     
     private void reloadTeamPool() {
