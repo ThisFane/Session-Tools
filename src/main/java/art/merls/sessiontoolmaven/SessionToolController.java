@@ -6,19 +6,16 @@ import art.merls.sessiontoolmaven.ui.TagToggleButten;
 import art.merls.sessiontoolmaven.util.CampaignManager;
 import art.merls.sessiontoolmaven.util.NoteManager;
 import art.merls.sessiontoolmaven.util.SceneSetupUtil;
+import art.merls.sessiontoolmaven.util.SessionManager;
 import com.google.gson.GsonBuilder;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import org.apache.commons.lang3.SystemUtils;
@@ -89,7 +86,7 @@ public class SessionToolController implements Initializable {
     private void loadTags() {
         tagBox.getChildren().clear();
         var resetButton = new Button("Clear");
-        var tooltip = new Tooltip("Resets tags selection");
+        var tooltip = new Tooltip("Resets tags select");
         tooltip.setShowDelay(javafx.util.Duration.millis(500));
         
         resetButton.setTooltip(tooltip);
@@ -109,7 +106,7 @@ public class SessionToolController implements Initializable {
     private void loadFilterTags() {
         filterTabContent.getChildren().clear();
         var resetButton = new Button("Clear");
-        var tooltip = new Tooltip("Resets tags selection");
+        var tooltip = new Tooltip("Resets tags select");
         tooltip.setShowDelay(javafx.util.Duration.millis(500));
         
         resetButton.setTooltip(tooltip);
@@ -128,12 +125,7 @@ public class SessionToolController implements Initializable {
     
     
     public void onSessionSelection() {
-        if (campaignComboBox == null) return;
-        if (getSelectedSession() == null) {
-            NoteManager.clearNotes(noteAnchor);
-            return;
-        }
-        reloadData();
+        SessionManager.select(campaignComboBox, noteAnchor,this);
     }
     
     private void reloadTeamPool() {
@@ -359,7 +351,7 @@ public class SessionToolController implements Initializable {
     }
     
     /**
-     * Clears the current selection of sessions in the sessionComboBox.
+     * Clears the current select of sessions in the sessionComboBox.
      * <p>
      * This method removes all items from the sessionComboBox's item list,
      * effectively resetting any previously selected sessions.
