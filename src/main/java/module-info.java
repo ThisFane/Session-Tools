@@ -27,3 +27,4 @@ module art.merls.sessiontoolmaven {
     exports art.merls.sessiontoolmaven.ui;
     opens art.merls.sessiontoolmaven.ui to com.google.gson, javafx.fxml;
 }
+

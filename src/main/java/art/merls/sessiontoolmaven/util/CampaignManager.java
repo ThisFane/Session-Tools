@@ -71,7 +71,7 @@ public class CampaignManager {
         parentController.reloadData();
     }
     
-    
+
     
     
 }

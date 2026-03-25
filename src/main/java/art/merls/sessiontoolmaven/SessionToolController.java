@@ -67,6 +67,8 @@ public class SessionToolController implements Initializable {
     private final List<TagToggleButten> tagFilterButtons = new ArrayList<>();
     private final double xOffset = 0;
     private final double yOffset = 0;
+    private static String saveLocatioen = SystemUtils.getUserHomePath() + "/" + SceneSetupUtil.getDefaultTitle() + "/campaign";
+    private static String saveFileLocatioen = SystemUtils.getUserHomePath() + "/" + SceneSetupUtil.getDefaultTitle() + "/campaign/data.json";
     
     public void close() {
         System.exit(0);
@@ -74,13 +76,13 @@ public class SessionToolController implements Initializable {
     
     
     public void createCampaignDialog() throws IOException {
-        CampaignManager.openCreateCampaignDialog(this,noteAnchor);
+        CampaignManager.openCreateCampaignDialog(this, noteAnchor);
     }
     
     
     @FXML
     public void onCampaignSelection() {
-        CampaignManager.onCampaignSelection(this,sessionComboBox);
+        CampaignManager.onCampaignSelection(this, sessionComboBox);
     }
     
     private void loadTags() {
@@ -258,8 +260,7 @@ public class SessionToolController implements Initializable {
         var headerBar = new HeaderBar();
         headerBar.setId("headerBar");
         mainBox.getChildren().addFirst(headerBar);
-        headerBar.setLeading(menuBar);
-        headerBar.setCenter(titelLabel);
+         headerBar.setCenter(titelLabel);
         
         createNoteButton.setDisable(true);
         
@@ -402,7 +403,7 @@ public class SessionToolController implements Initializable {
     
     
     public void save() {
-        Path path = Paths.get("campaign/gson/");
+        Path path = Paths.get(saveLocatioen);
         if (!Files.exists(path)) {
             try {
                 Files.createDirectories(path);
@@ -417,7 +418,7 @@ public class SessionToolController implements Initializable {
                            .setPrettyPrinting()
                            .create();
         
-        try (var writer = new FileWriter("campaign/gson/data.json")) {
+        try (var writer = new FileWriter(saveFileLocatioen)) {
             var data = campaignComboBox.getItems();
             gson.toJson(data, writer);
         } catch (IOException e) {
@@ -433,7 +434,7 @@ public class SessionToolController implements Initializable {
                                                                                                                   LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME))
                            .create();
         
-        var filePath = Paths.get("campaign/gson/data.json");
+        var filePath = Paths.get(saveFileLocatioen);
         if (!Files.exists(filePath)) {
             System.out.println("No save file found.");
             return;
