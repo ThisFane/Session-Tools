@@ -27,7 +27,9 @@ public class Tag {
         this.name = name.toLowerCase();
     }
     
-   
+    public Tag() {
+    }
+    
     
     /**
      * Retrieves the name property of the Tag.

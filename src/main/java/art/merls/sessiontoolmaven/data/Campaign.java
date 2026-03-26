@@ -3,7 +3,6 @@ package art.merls.sessiontoolmaven.data;
 
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -30,6 +29,12 @@ public class Campaign {
         this.campaignTags = new ArrayList<>();
     }
     
+    
+    public Campaign() {
+        this.name = "Name not found";
+        this.sessions = new ArrayList<>();
+        this.campaignTags = new ArrayList<>();
+    }
    
     public boolean isTeamVisible() {
         return isTeamVisible;

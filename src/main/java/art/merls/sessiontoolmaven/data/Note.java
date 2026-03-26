@@ -35,7 +35,9 @@ public class Note {
         this.content = contentText;
         this.noteTags.addAll(tags);
     }
-
+    
+    public Note() {
+    }
     
     /**
      * Retrieves the time associated with the Note.

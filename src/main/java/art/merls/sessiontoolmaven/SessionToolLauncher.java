@@ -12,19 +12,21 @@ import javafx.stage.StageStyle;
 import org.apache.commons.lang3.SystemUtils;
 import org.jetbrains.annotations.NotNull;
 import java.net.URL;
+import java.util.Arrays;
 
 
 
 public class SessionToolLauncher extends Application{
     
-    
     public static void main(String[] args){
+        SaveUtil.isInDevelopmentEnvironment = Arrays.asList(args).contains("-dev");
         launch(args);
     }
     
     @Override
     public void start(@NotNull Stage stage) throws Exception {
-       
+  
+        
         var fxmlLoader = new FXMLLoader();
         URL url = getClass().getResource("home.fxml");
         fxmlLoader.setLocation(url);
