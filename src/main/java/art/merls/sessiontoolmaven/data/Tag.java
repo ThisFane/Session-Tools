@@ -43,7 +43,7 @@ public class Tag {
     /**
      * Sets the name property of the object.
      *
-     * @param name The name to be set for the object.
+     * @param name The name to be setInProjectSaveMode for the object.
      */
     public  void setName(@NotNull String name) {
         this.name = name.toLowerCase();

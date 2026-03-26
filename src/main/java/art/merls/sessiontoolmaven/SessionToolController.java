@@ -3,10 +3,7 @@ package art.merls.sessiontoolmaven;
 import art.merls.sessiontoolmaven.data.Campaign;
 import art.merls.sessiontoolmaven.data.Session;
 import art.merls.sessiontoolmaven.ui.TagToggleButten;
-import art.merls.sessiontoolmaven.util.CampaignManager;
-import art.merls.sessiontoolmaven.util.NoteManager;
-import art.merls.sessiontoolmaven.util.SceneSetupUtil;
-import art.merls.sessiontoolmaven.util.SessionManager;
+import art.merls.sessiontoolmaven.util.*;
 import com.google.gson.GsonBuilder;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -69,9 +66,7 @@ public class SessionToolController implements Initializable {
     private Tab filterTab;
     private final List<TagToggleButten> tagToggleButtons = new ArrayList<>();
     private final List<TagToggleButten> tagFilterButtons = new ArrayList<>();
-    private final double xOffset = 0;
-    private final double yOffset = 0;
- 
+
     
     public void close() {
         System.exit(0);
@@ -111,10 +106,10 @@ public class SessionToolController implements Initializable {
     private void loadFilterTags() {
         filterTabContent.getChildren().clear();
         var resetButton = new Button("Clear");
-        var tooltip = new Tooltip("Resets tags select");
-        tooltip.setShowDelay(javafx.util.Duration.millis(500));
+        var resetTooltip = new Tooltip("Resets tags select");
+        resetTooltip.setShowDelay(javafx.util.Duration.millis(500));
         
-        resetButton.setTooltip(tooltip);
+        resetButton.setTooltip(resetTooltip);
         
         resetButton.setMinWidth(50);
         resetButton.setStyle("-fx-font-size: 14px;");
@@ -181,13 +176,13 @@ public class SessionToolController implements Initializable {
     }
     
     private void loadWindowLabel() {
-        var windowTitel = SceneSetupUtil.getDefaultTitle() + " • " + campaignComboBox.getSelectionModel().getSelectedItem().getName();
+        var windowTitle = SceneSetupUtil.getDefaultTitle() + " • " + campaignComboBox.getSelectionModel().getSelectedItem().getName();
         if (!SystemUtils.IS_OS_LINUX) {
-            titelLabel.setText(windowTitel);
+            titelLabel.setText(windowTitle);
         } else {
             Platform.runLater(() -> {
                 if (this.campaignComboBox.getScene() != null && this.campaignComboBox.getScene().getWindow() instanceof Stage stage) {
-                    stage.setTitle(windowTitel);
+                    stage.setTitle(windowTitle);
                 }
             });
         }
@@ -244,9 +239,6 @@ public class SessionToolController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         load();
-        //Font.getFamilies().forEach(System.out::println);
-        
-      
         
         Platform.runLater(() -> {
             tabs.lookupAll(".tab-header-area").forEach(node -> {
@@ -296,7 +288,7 @@ public class SessionToolController implements Initializable {
         
         if (!campaignComboBox.getItems().isEmpty()) {
             campaignComboBox.getSelectionModel().selectFirst();
-            Campaign selected = getSelectedCampaign();
+            var selected = getSelectedCampaign();
             if (selected != null) {
                 addSessionsToSessionSelection(selected.getSessions());
                 sessionComboBox.getSelectionModel().selectLast();
@@ -336,7 +328,7 @@ public class SessionToolController implements Initializable {
     @FXML
     public void openDataFolder() {
         try {
-            Desktop.getDesktop().open(new File(SaveUtil.getSaveLocatioen()));
+            Desktop.getDesktop().open(new File(SaveUtil.getSaveLocation()));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -410,7 +402,7 @@ public class SessionToolController implements Initializable {
     
     
     public void save() {
-        Path path = Paths.get(SaveUtil.getSaveLocatioen());
+        Path path = Paths.get(SaveUtil.getSaveLocation());
         if (!Files.exists(path)) {
             try {
                 Files.createDirectories(path);
@@ -425,7 +417,7 @@ public class SessionToolController implements Initializable {
                            .setPrettyPrinting()
                            .create();
         
-        try (var writer = new FileWriter(SaveUtil.getSaveFileLocatioen())) {
+        try (var writer = new FileWriter(SaveUtil.getSaveFileLocation())) {
             var data = campaignComboBox.getItems();
             gson.toJson(data, writer);
         } catch (IOException e) {
@@ -441,7 +433,7 @@ public class SessionToolController implements Initializable {
                                                                                                                   LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME))
                            .create();
         
-        var filePath = Paths.get(SaveUtil.getSaveFileLocatioen());
+        var filePath = Paths.get(SaveUtil.getSaveFileLocation());
         if (!Files.exists(filePath)) {
             System.out.println("No save file found.");
             return;

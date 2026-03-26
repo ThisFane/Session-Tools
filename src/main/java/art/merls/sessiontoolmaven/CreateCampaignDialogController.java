@@ -1,7 +1,6 @@
 package art.merls.sessiontoolmaven;
 
 import art.merls.sessiontoolmaven.data.Campaign;
-import art.merls.sessiontoolmaven.data.Tag;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;

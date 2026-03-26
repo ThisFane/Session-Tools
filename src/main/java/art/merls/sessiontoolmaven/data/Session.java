@@ -18,7 +18,7 @@ public class Session {
     
     /**
      * Constructs a new Session object and initializes it with the current date and time.
-     * The session's timestamp is automatically set to the value returned by {@link LocalDateTime#now()}.
+     * The session's timestamp is automatically setInProjectSaveMode to the value returned by {@link LocalDateTime#now()}.
      */
     public Session() {
         this.time = LocalDateTime.now();

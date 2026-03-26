@@ -1,6 +1,7 @@
 package art.merls.sessiontoolmaven;
 
 
+import art.merls.sessiontoolmaven.util.SaveUtil;
 import art.merls.sessiontoolmaven.util.SceneSetupUtil;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -15,11 +16,13 @@ import java.net.URL;
 import java.util.Arrays;
 
 
-
+/**
+ * This is the main Laucher class here the main window gets created
+ */
 public class SessionToolLauncher extends Application{
     
     public static void main(String[] args){
-        SaveUtil.isInDevelopmentEnvironment = Arrays.asList(args).contains("-dev");
+        SaveUtil.setInProjectSaveMode(Arrays.asList(args).contains("-dev"));
         launch(args);
     }
     
