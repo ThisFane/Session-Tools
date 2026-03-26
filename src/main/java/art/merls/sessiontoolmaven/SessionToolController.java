@@ -63,7 +63,11 @@ public class SessionToolController implements Initializable {
     @FXML
     private FlowPane filterTabContent;
     @FXML
+    private Tab selectTab;
+    @FXML
     private Tab filterTab;
+    @FXML
+    private Tab searchTab;
     private final List<TagToggleButten> tagToggleButtons = new ArrayList<>();
     private final List<TagToggleButten> tagFilterButtons = new ArrayList<>();
 
@@ -238,6 +242,12 @@ public class SessionToolController implements Initializable {
     
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        tabs.widthProperty().addListener((obs, oldVal, newVal) -> {
+            double width = newVal.doubleValue() / 3 - 18.40;
+            tabs.setTabMinWidth(width);
+            tabs.setTabMaxWidth(width);
+        });
+        
         load();
         
         Platform.runLater(() -> {
