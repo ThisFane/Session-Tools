@@ -32,8 +32,20 @@
             <Menu mnemonicParsing="false" text="Edit">
                <items>
                   <MenuItem mnemonicParsing="false" onAction="#onToggleTeamPool" text="Toggle Team Pool" />
+                  <MenuItem mnemonicParsing="false" text="Settings" />
                </items>
             </Menu>
+            <Menu mnemonicParsing="false" text="GMTools">
+               <items>
+                  <Menu mnemonicParsing="false" text="Generators">
+                     <items>
+                        <MenuItem mnemonicParsing="false" text="Name" />
+                        <MenuItem mnemonicParsing="false" text="Power" />
+                        <MenuItem mnemonicParsing="false" text="NPC" />
+                        <MenuItem mnemonicParsing="false" text="Tavern" />
+                     </items>
+                  </Menu>
+               </items></Menu>
             <Menu mnemonicParsing="false" text="Help">
                <items>
                   <MenuItem mnemonicParsing="false" text="About" />

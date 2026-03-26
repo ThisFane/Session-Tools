@@ -13,6 +13,8 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuBar;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
@@ -21,6 +23,8 @@ import javafx.util.StringConverter;
 import org.apache.commons.lang3.SystemUtils;
 import org.jetbrains.annotations.NotNull;
 
+import java.awt.*;
+import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.net.URL;
@@ -331,7 +335,11 @@ public class SessionToolController implements Initializable {
     
     @FXML
     public void openDataFolder() {
-    
+        try {
+            Desktop.getDesktop().open(new File(SaveUtil.getSaveLocatioen()));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
     
     
