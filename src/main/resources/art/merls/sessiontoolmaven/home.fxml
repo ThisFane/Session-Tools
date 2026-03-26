@@ -32,6 +32,7 @@
             <Menu mnemonicParsing="false" text="Edit">
                <items>
                   <MenuItem mnemonicParsing="false" onAction="#onToggleTeamPool" text="Toggle Team Pool" />
+                  <MenuItem mnemonicParsing="false" text="Change Campaign Name" />
                   <MenuItem mnemonicParsing="false" text="Settings" />
                </items>
             </Menu>

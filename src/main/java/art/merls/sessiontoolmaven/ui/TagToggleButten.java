@@ -24,7 +24,7 @@ public class TagToggleButten<T extends Pane> {
         toggleButton.setText("#" + tag.getName());
         toggleButton.setSelected(false);
         toggleButton.setMinWidth(50);
-        toggleButton.setStyle("-fx-font-size: 14px;");
+        toggleButton.setStyle(" -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-style: solid; -fx-border-color: rgba(107, 107, 107, 0.5)");
         parant.getChildren().add(toggleButton);
        
     }

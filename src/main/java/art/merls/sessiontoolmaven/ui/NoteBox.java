@@ -42,7 +42,7 @@ public class NoteBox<T extends Pane> {
     
     
     public void createNoteBox(@NotNull T parent) {
-        VBox container = new VBox(6);
+        VBox container = new VBox(18);
         container.setPadding(new Insets(8, 12, 8, 12));
         
    
@@ -63,6 +63,7 @@ public class NoteBox<T extends Pane> {
     
     private @NotNull HBox createMetaBox(T parent) {
         HBox metaBox = new HBox(10);
+        
         metaBox.setAlignment(Pos.BASELINE_CENTER);
         
         
@@ -80,9 +81,11 @@ public class NoteBox<T extends Pane> {
         FlowPane tagsFlow = new FlowPane(5, 5);
         for (String tag : tags) {
             Label tagLabel = new Label("#" + tag);
-            tagLabel.setStyle("-fx-padding: 12 0 6 0; -fx-font-size: 10px; -fx-font-style: italic;");
+            HBox textBox = new HBox(tagLabel);
+            textBox.setStyle("-fx-background-color: rgba(107, 107, 107, 0.2); -fx-padding: -4 10 1 10; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-style: solid; -fx-border-color: rgba(107, 107, 107, 0.5)");
+            tagLabel.setStyle("-fx-padding: 12 0 6 0; -fx-font-size: 11px; -fx-font-style: italic;");
             tagLabel.setTextFill(Color.rgb(90, 90, 90));
-            tagsFlow.getChildren().add(tagLabel);
+            tagsFlow.getChildren().add(textBox);
         }
         return tagsFlow;
     }
