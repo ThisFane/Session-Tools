@@ -21,7 +21,7 @@ public class CampaignManager {
     
     public static void openCreateCampaignDialog(@NotNull SessionToolController parentController, Parent noteAnchor){
         var fxmlLoader = new FXMLLoader();
-        URL url = parentController.getClass().getResource("createCampaignDialog.fxml");
+        URL url = parentController.getClass().getResource(ResourceLocation.getGetCampaignDialogFXML());
         fxmlLoader.setLocation(url);
         
         Stage popup = new Stage();
@@ -32,7 +32,7 @@ public class CampaignManager {
             throw new RuntimeException(e);
         }
         var scene = new Scene(root);
-        scene.getStylesheets().add(parentController.getClass().getResource("flat.css").toExternalForm());
+        scene.getStylesheets().add(parentController.getClass().getResource(ResourceLocation.getStyleSheet()).toExternalForm());
         
         popup.setUserData(parentController);
         popup.setResizable(false);

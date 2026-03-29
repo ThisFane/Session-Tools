@@ -1,6 +1,7 @@
 package art.merls.sessiontoolmaven;
 
 
+import art.merls.sessiontoolmaven.util.ResourceLocation;
 import art.merls.sessiontoolmaven.util.SaveUtil;
 import art.merls.sessiontoolmaven.util.SceneSetupUtil;
 import javafx.application.Application;
@@ -31,7 +32,7 @@ public class SessionToolLauncher extends Application{
   
         
         var fxmlLoader = new FXMLLoader();
-        URL url = getClass().getResource("home.fxml");
+        URL url = getClass().getResource(ResourceLocation.getHomeFXML());
         fxmlLoader.setLocation(url);
         
         
@@ -39,7 +40,7 @@ public class SessionToolLauncher extends Application{
         var scene = new Scene(root);
         scene.setFill(new Color(0,0,0, 1));
         
-        scene.getStylesheets().add(getClass().getResource("flat.css").toExternalForm());
+        scene.getStylesheets().add(getClass().getResource(ResourceLocation.getStyleSheet()).toExternalForm());
         
         stage.setMinHeight(600);
         stage.setMinWidth(500);
