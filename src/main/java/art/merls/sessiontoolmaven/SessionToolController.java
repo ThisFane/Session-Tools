@@ -21,6 +21,7 @@ import org.apache.commons.lang3.SystemUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.awt.*;
+import java.awt.MenuItem;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -323,6 +324,16 @@ public class SessionToolController implements Initializable {
         
     }
     
+    @FXML
+    private void onPowerGenMenuClick(){
+        var pGen = SuperPowerGenerator.getInstance();
+        var power = pGen.getRandomPower();
+        System.out.println("___________Random Power Test________________");
+        System.out.println(power.title);
+        System.out.println(power.description);
+        System.out.println(power.url);
+        System.out.println("________________________________");
+    }
     
     
     private void onTagFilterSelection() {
