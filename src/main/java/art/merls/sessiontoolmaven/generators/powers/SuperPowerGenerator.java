@@ -1,9 +1,7 @@
-package art.merls.sessiontoolmaven;
+package art.merls.sessiontoolmaven.generators.powers;
 
 import com.google.gson.Gson;
 
-import java.io.FileNotFoundException;
-import java.io.FileReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -12,19 +10,18 @@ import java.util.Random;
 public class SuperPowerGenerator {
     private List<Power> powers;
     private static SuperPowerGenerator instance;
-    private static Random random;
+    private static final Random RANDOM = new Random();
     
     private SuperPowerGenerator(){
         setUpPowers();
-        random = new Random();
     }
     
     
     public Power getRandomPower(){
-        return getPowers().get(random.nextInt(getPowers().size()));
+        return powers.get(RANDOM.nextInt(powers.size()));
     }
     
-    public static SuperPowerGenerator getInstance(){
+    public static synchronized SuperPowerGenerator getInstance(){
         if (instance == null){
             instance = new SuperPowerGenerator();
         }
@@ -46,24 +43,10 @@ public class SuperPowerGenerator {
             var data = json.fromJson(reader, PowerData.class);
             this.powers = data.powers;
         } catch (Exception e) {
-            throw new RuntimeException("Failed to load powers.json", e);
+            System.err.println("Failed to load powers.json Exception: " + e);
         }
     }
     
-    private List<Power> getPowers() {
-        return powers;
-    }
 
 }
 
-class Power {
-    String title;
-    String description;
-
-    @com.google.gson.annotations.SerializedName("source_url")
-    String url;
-}
-
-class PowerData {
-    List<Power> powers;
-}

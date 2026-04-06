@@ -2,6 +2,8 @@ package art.merls.sessiontoolmaven;
 
 import art.merls.sessiontoolmaven.data.Campaign;
 import art.merls.sessiontoolmaven.data.Session;
+import art.merls.sessiontoolmaven.generators.powers.PowerDialog;
+import art.merls.sessiontoolmaven.generators.powers.SuperPowerGenerator;
 import art.merls.sessiontoolmaven.ui.TagToggleButten;
 import art.merls.sessiontoolmaven.util.*;
 import com.google.gson.GsonBuilder;
@@ -21,7 +23,6 @@ import org.apache.commons.lang3.SystemUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.awt.*;
-import java.awt.MenuItem;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -329,10 +330,11 @@ public class SessionToolController implements Initializable {
         var pGen = SuperPowerGenerator.getInstance();
         var power = pGen.getRandomPower();
         System.out.println("___________Random Power Test________________");
-        System.out.println(power.title);
-        System.out.println(power.description);
-        System.out.println(power.url);
+        System.out.println(power.getTitle());
+        System.out.println(power.getDescription());
+        System.out.println(power.getUrl());
         System.out.println("________________________________");
+        PowerDialog.openPowerDialog(this,noteAnchor);
     }
     
     
