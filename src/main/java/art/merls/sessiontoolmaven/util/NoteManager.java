@@ -20,9 +20,11 @@ public class NoteManager {
         var notes = selectedSession.getNotes();
         noteAnchor.getChildren().clear();
         for (Note note : notes) {
+            if (!sessionToolController.getSelectedTagsFilter().isEmpty() && !note.hasTag(sessionToolController.getSelectedTagsFilter())) continue;
             new NoteBox<>(note, noteAnchor, sessionToolController);
         }
     }
+
     
     public static void create(@NotNull TextField noteInputField, Session selectedSession, List<TagToggleButten> tagToggleButtons, SessionToolController sessionToolController){
         if (noteInputField.getText().isEmpty()) return;

@@ -116,7 +116,7 @@ public class Note {
         this.color = color;
     }
     
-    public boolean hasTag(final Collection<Tag> tags) {
+    public boolean hasTag(Collection<Tag> tags) {
         return tags.stream().anyMatch(noteTags::contains);
     }
     

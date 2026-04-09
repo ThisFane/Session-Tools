@@ -2,11 +2,16 @@ package art.merls.sessiontoolmaven;
 
 import art.merls.sessiontoolmaven.data.Campaign;
 import art.merls.sessiontoolmaven.data.Session;
+import art.merls.sessiontoolmaven.data.Tag;
 import art.merls.sessiontoolmaven.generators.powers.PowerDialog;
 import art.merls.sessiontoolmaven.generators.powers.SuperPowerGenerator;
 import art.merls.sessiontoolmaven.ui.TagToggleButten;
 import art.merls.sessiontoolmaven.util.*;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializer;
+import com.google.gson.reflect.TypeToken;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -18,6 +23,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import javafx.util.StringConverter;
 import org.apache.commons.lang3.SystemUtils;
 import org.jetbrains.annotations.NotNull;
@@ -26,6 +32,7 @@ import java.awt.*;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -78,6 +85,15 @@ public class SessionToolController implements Initializable {
         System.exit(0);
     }
     
+    public List<Tag> getSelectedTagsFilter(){
+        List<Tag> tags = new ArrayList<>();
+        for (var tagButten : tagFilterButtons){
+            if (!tagButten.getToggleButton().isSelected()) continue;
+            tags.add(tagButten.getTag());
+        }
+        
+        return tags;
+    }
     
     public void createCampaignDialog() throws IOException {
         CampaignManager.openCreateCampaignDialog(this, noteAnchor);
@@ -87,13 +103,14 @@ public class SessionToolController implements Initializable {
     @FXML
     public void onCampaignSelection() {
         CampaignManager.onCampaignSelection(this, sessionComboBox);
+    
     }
     
     private void loadTags() {
         tagBox.getChildren().clear();
         var resetButton = new Button("Clear");
         var tooltip = new Tooltip("Resets tags select");
-        tooltip.setShowDelay(javafx.util.Duration.millis(500));
+        tooltip.setShowDelay(Duration.millis(500));
         
         resetButton.setTooltip(tooltip);
         
@@ -107,13 +124,17 @@ public class SessionToolController implements Initializable {
                 tagToggleButtons.add(new TagToggleButten(tag, tagBox, this));
             }
         }
+        
+   
+        
     }
     
     private void loadFilterTags() {
+        tagFilterButtons.clear();
         filterTabContent.getChildren().clear();
         var resetButton = new Button("Clear");
         var resetTooltip = new Tooltip("Resets tags select");
-        resetTooltip.setShowDelay(javafx.util.Duration.millis(500));
+        resetTooltip.setShowDelay(Duration.millis(500));
         
         resetButton.setTooltip(resetTooltip);
         
@@ -124,9 +145,15 @@ public class SessionToolController implements Initializable {
         if (campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags() != null) {
             List<String> tags = new ArrayList<>();
             for (var tag : campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags()) {
-                tagFilterButtons.add(new TagToggleButten(tag, filterTabContent, this));
+                var filterButten = new TagToggleButten(tag, filterTabContent, this);
+                filterButten.getToggleButton().setOnAction(event -> filterNotes());
+                tagFilterButtons.add(filterButten);
             }
         }
+    }
+    
+    private void filterNotes() {
+        NoteManager.load(getSelectedSession(), noteAnchor,this);
     }
     
     
@@ -170,7 +197,6 @@ public class SessionToolController implements Initializable {
         if (currentSession != null && sessionComboBox.getItems().contains(currentSession)) {
             sessionComboBox.getSelectionModel().select(currentSession);
         }
-        
         
         loadWindowLabel();
         loadFilterTags();
@@ -221,8 +247,16 @@ public class SessionToolController implements Initializable {
     }
     
     public void resetTagToggleButtons(List<TagToggleButten> tagToggleButtons) {
+        boolean isDirty = false;
         for (var tagToggleButton : new ArrayList<>(tagToggleButtons)) {
-            tagToggleButton.getToggleButton().setSelected(false);
+            if (tagToggleButton.getToggleButton().isSelected()){
+                tagToggleButton.getToggleButton().setSelected(false);
+                isDirty = true;
+            }
+        }
+        if (isDirty){
+            NoteManager.load(getSelectedSession(),noteAnchor,this);
+            isDirty = false;
         }
     }
     
@@ -319,9 +353,7 @@ public class SessionToolController implements Initializable {
         
         noteInputField.setTextFormatter(new TextFormatter<>(filter));
         
-        for (var tagToggleButton : tagFilterButtons) {
-            tagToggleButton.getToggleButton().selectedProperty().addListener(event -> onTagFilterSelection());
-        }
+   
         
     }
     
@@ -338,9 +370,7 @@ public class SessionToolController implements Initializable {
     }
     
     
-    private void onTagFilterSelection() {
-        reloadData();
-    }
+
     
     
     private void onNoteInputChanged(@NotNull String newValue) {
@@ -435,8 +465,8 @@ public class SessionToolController implements Initializable {
         }
         var gson = new GsonBuilder()
                            .registerTypeAdapter(
-                                   LocalDateTime.class, (com.google.gson.JsonSerializer<LocalDateTime>)
-                                                                (src, typeOfSrc, context) -> new com.google.gson.JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)))
+                                   LocalDateTime.class, (JsonSerializer<LocalDateTime>)
+                                                                (src, typeOfSrc, context) -> new JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)))
                            .setPrettyPrinting()
                            .create();
         
@@ -452,7 +482,7 @@ public class SessionToolController implements Initializable {
     public void load() {
         var gson = new GsonBuilder()
                            .registerTypeAdapter(
-                                   LocalDateTime.class, (com.google.gson.JsonDeserializer<LocalDateTime>) (json, typeOfT, context) ->
+                                   LocalDateTime.class, (JsonDeserializer<LocalDateTime>) (json, typeOfT, context) ->
                                                                                                                   LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME))
                            .create();
         
@@ -463,7 +493,7 @@ public class SessionToolController implements Initializable {
         }
         
         try (var reader = Files.newBufferedReader(filePath)) {
-            java.lang.reflect.Type listType = new com.google.gson.reflect.TypeToken<ArrayList<Campaign>>() {
+            Type listType = new TypeToken<ArrayList<Campaign>>() {
             }.getType();
             List<Campaign> campaigns = gson.fromJson(reader, listType);
             
