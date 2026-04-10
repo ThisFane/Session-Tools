@@ -24,7 +24,6 @@ public class NoteManager {
             new NoteBox<>(note, noteAnchor, sessionToolController);
         }
     }
-
     
     public static void create(@NotNull TextField noteInputField, Session selectedSession, List<TagToggleButten> tagToggleButtons, SessionToolController sessionToolController){
         if (noteInputField.getText().isEmpty()) return;

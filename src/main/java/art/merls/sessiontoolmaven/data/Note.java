@@ -2,7 +2,7 @@ package art.merls.sessiontoolmaven.data;
 
 
 
-import javafx.scene.paint.Color;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -14,7 +14,7 @@ import java.util.List;
  * Represents a Note containing a timestamp, content, and associated tags.
  * Provides methods for managing tags, serializing to JSON, and retrieving note data.
  */
-public class Note {
+public class Note implements Comparable<Note>{
     private LocalDateTime time;
     private String content;
     private String color = "#282828" ;
@@ -120,4 +120,10 @@ public class Note {
         return tags.stream().anyMatch(noteTags::contains);
     }
     
+    
+    
+    @Override
+    public int compareTo(@NotNull Note noteObject) {
+        return time.compareTo(noteObject.time);
+    }
 }

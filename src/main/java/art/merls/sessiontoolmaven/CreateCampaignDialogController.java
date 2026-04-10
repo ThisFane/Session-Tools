@@ -5,6 +5,9 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
+import javafx.scene.input.InputEvent;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 
 import java.net.URL;
@@ -58,9 +61,9 @@ public class CreateCampaignDialogController implements Initializable {
     }
     
     @FXML
-    public void onTagInputChange() {
+    public void onTagInputChange(InputEvent inputEvent) {
         if (tagInput == null) return;
-        tags.clear();
+     
         tags.addAll(Arrays.stream(tagInput.getText().split(","))
                             .map(String::toLowerCase)
                             .map(tag -> tag.trim().replaceAll("\\s+", " "))
@@ -72,5 +75,8 @@ public class CreateCampaignDialogController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         tags = new ArrayList<>();
+        tagInput.setOnKeyTyped(this::onTagInputChange);
     }
+    
+    
 }

@@ -1,6 +1,7 @@
 package art.merls.sessiontoolmaven;
 
 import art.merls.sessiontoolmaven.data.Campaign;
+import art.merls.sessiontoolmaven.data.Note;
 import art.merls.sessiontoolmaven.data.Session;
 import art.merls.sessiontoolmaven.data.Tag;
 import art.merls.sessiontoolmaven.generators.powers.PowerDialog;

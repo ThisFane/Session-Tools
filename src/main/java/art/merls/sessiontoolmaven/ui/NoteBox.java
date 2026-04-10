@@ -3,19 +3,23 @@ package art.merls.sessiontoolmaven.ui;
 import art.merls.sessiontoolmaven.SessionToolController;
 import art.merls.sessiontoolmaven.data.Note;
 import art.merls.sessiontoolmaven.util.SceneSetupUtil;
+import art.merls.sessiontoolmaven.util.TextStyle;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static javafx.scene.Node.BASELINE_OFFSET_SAME_AS_HEIGHT;
 
@@ -29,6 +33,10 @@ public class NoteBox<T extends Pane> {
     private TextArea textArea;
     private List<TagToggleButten> tagToggleButtons = new ArrayList<>();
     
+    private static final String boldPattern = "\\*\\*(.+?)\\*\\*";
+    private static final String italicPattern = "__(.+?)__";
+    private static final String plainPattern  = "([^*_]+)";
+    private static final String bigPattern  = "%%(.+?)%%";
     
     public NoteBox(@NotNull Note note, T parant, SessionToolController controller) {
         this.note = note;
@@ -49,9 +57,7 @@ public class NoteBox<T extends Pane> {
         container.setStyle( "-fx-background-color: " + note.getColor() +";");
         
         
-        Label noteText = new Label(noteContent);
-        noteText.setStyle("-fx-font-size: 14px;");
-        noteText.setWrapText(true);
+        TextFlow noteText = new TextFlow(formatTextInNodes().toArray(new Text[0]));
         VBox.setVgrow(noteText, Priority.SOMETIMES);
         noteText.setMinHeight(BASELINE_OFFSET_SAME_AS_HEIGHT);
         
@@ -59,6 +65,49 @@ public class NoteBox<T extends Pane> {
         
         container.getChildren().addAll(noteText, createMetaBox(parent));
         parent.getChildren().add(container);
+    }
+    
+    private @NotNull List<Text> formatTextInNodes(){
+        List<Text> notes = new ArrayList<>();
+        List<Map.Entry<String, TextStyle>> formattedParts = new ArrayList<>();
+     
+        var patterns = Pattern.compile(boldPattern + "|" + italicPattern + "|" +  bigPattern  + "|" + plainPattern);
+        var matcher = patterns.matcher(noteContent);
+        
+        processMatcherResults(matcher, formattedParts);
+        
+        for (var entry : formattedParts) {
+            var text = styleTextFromEntry(entry);
+            notes.add(text);
+        }
+        
+
+        return notes;
+    }
+    
+    private static @NotNull Text styleTextFromEntry(Map.@NotNull Entry<String, TextStyle> entry) {
+        var text = new Text(entry.getKey());
+        switch (entry.getValue()) {
+            case TextStyle.BOLD -> text.setStyle("-fx-font-weight: bold; -fx-font-size: 15px; -fx-fill: white;");
+            case TextStyle.ITALIC -> text.setStyle("-fx-font-style: italic; -fx-font-size: 15px; -fx-fill: white;");
+            case TextStyle.BIG -> text.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-fill: white;");
+            default -> text.setStyle("-fx-font-size: 14px; -fx-fill: white;");
+        }
+        return text;
+    }
+    
+    private static void processMatcherResults(@NotNull Matcher matcher, List<Map.Entry<String, TextStyle>> formattedParts) {
+        while (matcher.find()) {
+            if (matcher.group(1) != null) {
+                formattedParts.add(Map.entry(matcher.group(1), TextStyle.BOLD));
+            } else if (matcher.group(2) != null) {
+                formattedParts.add(Map.entry(matcher.group(2), TextStyle.ITALIC));
+            } else if (matcher.group(3) != null){
+                formattedParts.add(Map.entry(matcher.group(3), TextStyle.BIG));
+            } else {
+                formattedParts.add(Map.entry(matcher.group(4), TextStyle.NORMAL));
+            }
+        }
     }
     
     private @NotNull HBox createMetaBox(T parent) {

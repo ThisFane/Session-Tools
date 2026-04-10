@@ -55,7 +55,7 @@ public class Session {
     }
     
     public void addNote(String noteContent, List<Tag> tags) {
-        notes.add(new Note(noteContent, tags));
+        notes.addFirst(new Note(noteContent, tags));
     }
     
     
