@@ -126,6 +126,7 @@ public class Campaign {
     
     public void setTagsFromString(List<String> tags) {
         if (tags == null) return;
+        campaignTags.clear();
         tags.forEach(tag -> this.campaignTags.add(new Tag(tag)));
     }
     

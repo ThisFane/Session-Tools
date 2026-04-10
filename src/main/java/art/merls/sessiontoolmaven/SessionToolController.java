@@ -153,6 +153,12 @@ public class SessionToolController implements Initializable {
         }
     }
     
+    
+    @FXML
+    private void onEditCampaign(){
+        CampaignManager.editCreateCampaignDialog(this, noteAnchor);
+    }
+    
     private void filterNotes() {
         NoteManager.load(getSelectedSession(), noteAnchor,this);
     }

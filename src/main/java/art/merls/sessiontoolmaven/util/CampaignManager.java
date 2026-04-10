@@ -21,7 +21,7 @@ public class CampaignManager {
     
     public static void openCreateCampaignDialog(@NotNull SessionToolController parentController, Parent noteAnchor){
         var fxmlLoader = new FXMLLoader();
-        URL url = parentController.getClass().getResource(ResourceLocation.getGetCampaignDialogFXML());
+        URL url = parentController.getClass().getResource(ResourceLocation.getCampaignDialogFXML());
         fxmlLoader.setLocation(url);
         
         Stage popup = new Stage();
@@ -45,6 +45,32 @@ public class CampaignManager {
         parentController.reloadData();
     }
     
+    
+    public static void editCreateCampaignDialog(@NotNull SessionToolController parentController, Parent noteAnchor){
+        var fxmlLoader = new FXMLLoader();
+        URL url = parentController.getClass().getResource(ResourceLocation.getEditCampaignDialogFXML());
+        fxmlLoader.setLocation(url);
+        
+        Stage popup = new Stage();
+        Parent root;
+        try {
+            root = fxmlLoader.load();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        var scene = new Scene(root);
+        scene.getStylesheets().add(parentController.getClass().getResource(ResourceLocation.getStyleSheet()).toExternalForm());
+        
+        popup.setUserData(parentController);
+        popup.setResizable(false);
+        popup.setScene(scene);
+        popup.initModality(Modality.APPLICATION_MODAL);
+        popup.initOwner(noteAnchor.getScene().getWindow());
+        SceneSetupUtil.setAppIcon(popup);
+        popup.setTitle("Edit Campaign");
+        popup.showAndWait();
+        parentController.reloadData();
+    }
     
     public static void onCampaignSelection(@NotNull SessionToolController parentController, ComboBox<Session> sessionComboBox){
         parentController.clearSessionSelection();
