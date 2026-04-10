@@ -1,12 +1,10 @@
 package art.merls.sessiontoolmaven;
 
-import art.merls.sessiontoolmaven.data.Tag;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
-import javafx.scene.input.InputEvent;
 import javafx.stage.Stage;
 
 import java.net.URL;
@@ -18,7 +16,7 @@ import java.util.ResourceBundle;
 public class EditCampaignDialogController implements Initializable {
     private SessionToolController parentController;
     private List<String> tags;
-
+    private boolean isTagsChanged = false;
     @FXML
     private Button editCampaignButton;
     
@@ -56,6 +54,10 @@ public class EditCampaignDialogController implements Initializable {
         
         if (parentController != null) {
             
+            if (!isTagsChanged) {
+                processTagInput();
+            }
+            
             parentController.getSelectedCampaign().setTagsFromString(tags);
             parentController.getSelectedCampaign().setName(name);
             
@@ -68,8 +70,9 @@ public class EditCampaignDialogController implements Initializable {
     }
     
     @FXML
-    private void onTagInputChange(InputEvent inputEvent) {
+    private void processTagInput() {
         if (tagInput == null) return;
+        isTagsChanged = true;
         tags.clear();
         tags.addAll(Arrays.stream(tagInput.getText().split(","))
                             .map(String::toLowerCase)
@@ -82,7 +85,7 @@ public class EditCampaignDialogController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         tags = new ArrayList<>();
-        tagInput.setOnKeyTyped(this::onTagInputChange);
+        tagInput.setOnKeyTyped(event ->  processTagInput());
         Platform.runLater(this::postInitialize);
         
     }
