@@ -23,6 +23,7 @@ import javafx.scene.control.MenuBar;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
@@ -513,6 +514,111 @@ public class SessionToolController implements Initializable {
         }
     }
     
+    @FXML
+    public void exportAsMarkdown() {
+        Campaign selectedCampaign = getSelectedCampaign();
+        if (selectedCampaign == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("No Campaign Selected");
+            alert.setHeaderText("Please select a campaign first.");
+            alert.setContentText("No campaign is currently selected to export.");
+            alert.showAndWait();
+            return;
+        }
+        
+        String markdown = generateMarkdown(selectedCampaign);
+        
+        String sanitizedName = selectedCampaign.getName().replaceAll("[^a-zA-Z0-9\\s-]", "_");
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Export Campaign as Markdown");
+        fileChooser.setInitialFileName(sanitizedName + ".md");
+        fileChooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("Markdown Files", "*.md"),
+                new FileChooser.ExtensionFilter("All Files", "*.*")
+        );
+        
+        Stage stage = (Stage) mainBox.getScene().getWindow();
+        File file = fileChooser.showSaveDialog(stage);
+        if (file == null) {
+            return;
+        }
+        
+        try (FileWriter writer = new FileWriter(file)) {
+            writer.write(markdown);
+            System.out.println("Campaign exported to: " + file.getAbsolutePath());
+        } catch (IOException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Export Failed");
+            alert.setHeaderText("Failed to export campaign.");
+            alert.setContentText("Error: " + e.getMessage());
+            alert.showAndWait();
+            e.printStackTrace();
+        }
+    }
     
+    private String generateMarkdown(Campaign campaign) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("# ").append(escapeMarkdown(campaign.getName())).append("\n\n");
+        
+        for (int i = 0; i < campaign.getSessions().size(); i++) {
+            Session session = campaign.getSessions().get(i);
+            sb.append("## Session ").append(i + 1)
+              .append(" - ").append(session.getDateAsString()).append("\n\n");
+            
+            List<Note> notes = session.getNotes();
+            if (notes.isEmpty()) {
+                sb.append("*No notes in this session.*\n\n");
+                continue;
+            }
+            
+            for (Note note : notes) {
+                sb.append("### Note (").append(note.getTimeAsString()).append(")\n\n");
+                
+                String content = note.getContent();
+                if (content.contains("\n")) {
+                    sb.append("```\n").append(escapeMarkdown(content)).append("\n```\n\n");
+                } else {
+                    sb.append(escapeMarkdown(content)).append("\n\n");
+                }
+                
+                List<Tag> tags = note.getTags();
+                if (!tags.isEmpty()) {
+                    sb.append("**Tags:** ");
+                    for (int j = 0; j < tags.size(); j++) {
+                        sb.append("`").append(tags.get(j).getName()).append("`");
+                        if (j < tags.size() - 1) {
+                            sb.append(", ");
+                        }
+                    }
+                    sb.append("\n\n");
+                }
+            }
+        }
+        
+        return sb.toString();
+    }
+    
+    private String escapeMarkdown(String text) {
+        if (text == null) return "";
+        return text.replace("\\", "\\\\")
+                   .replace("*", "\\*")
+                   .replace("_", "\\_")
+                   .replace("`", "\\`")
+                   .replace("[", "\\[")
+                   .replace("]", "\\]")
+                   .replace("(", "\\(")
+                   .replace(")", "\\)")
+                   .replace("#", "\\#")
+                   .replace("+", "\\+")
+                   .replace("-", "\\-")
+                   .replace("=", "\\=")
+                   .replace(">", "\\>")
+                   .replace("|", "\\|")
+                   .replace("{", "\\{")
+                   .replace("}", "\\}")
+                   .replace("~", "\\~")
+                   .replace("^", "\\^")
+                   .replace("&", "\\&");
+    }
     
 }
