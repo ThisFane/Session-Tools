@@ -84,6 +84,8 @@ public class SessionToolController implements Initializable {
     private Tab filterTab;
     @FXML
     private Tab searchTab;
+    @FXML
+    private TextField searchTextField;
     private final List<TagToggleButten> tagToggleButtons = new ArrayList<>();
     private final List<TagToggleButten> tagFilterButtons = new ArrayList<>();
     
@@ -107,6 +109,11 @@ public class SessionToolController implements Initializable {
         }
         
         return tags;
+    }
+    
+    public String getSearchText() {
+        if (searchTextField == null) return "";
+        return searchTextField.getText();
     }
     
     public void createCampaignDialog() throws IOException {
@@ -388,6 +395,8 @@ public class SessionToolController implements Initializable {
         createNoteButton.setDisable(true);
         
         noteInputField.textProperty().addListener((observable, oldValue, newValue) -> onNoteInputChanged(newValue));
+        
+        searchTextField.textProperty().addListener((observable, oldValue, newValue) -> filterNotes());
         
         sessionComboBox.setConverter(new StringConverter<>() {
             @Override
