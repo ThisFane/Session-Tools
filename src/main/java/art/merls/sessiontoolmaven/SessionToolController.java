@@ -17,6 +17,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuBar;
@@ -466,6 +467,16 @@ public class SessionToolController implements Initializable {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+    
+    @FXML
+    public void showAboutDialog() {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("About SessionTool");
+        alert.setHeaderText("SessionTool v1.0");
+        alert.setContentText("A session management tool for tabletop RPG campaigns.\n\nBuilt with JavaFX.");
+        alert.getDialogPane().getStylesheets().add(getClass().getResource("/art/merls/sessiontoolmaven/flat.css").toExternalForm());
+        alert.showAndWait();
     }
     
     
