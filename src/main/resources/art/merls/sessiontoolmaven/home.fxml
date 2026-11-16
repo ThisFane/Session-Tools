@@ -33,6 +33,8 @@
             <Menu mnemonicParsing="false" text="Edit">
                <items>
                   <MenuItem mnemonicParsing="false" onAction="#onEditCampaign" text="Edit Campaign" />
+                  <MenuItem mnemonicParsing="false" onAction="#deleteCampaign" text="Delete Campaign" />
+                  <MenuItem mnemonicParsing="false" onAction="#deleteSession" text="Delete Session" />
                   <MenuItem mnemonicParsing="false" text="Settings" />
                </items>
             </Menu>
