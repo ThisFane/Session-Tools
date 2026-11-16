@@ -6,6 +6,7 @@ import art.merls.sessiontoolmaven.data.Session;
 import art.merls.sessiontoolmaven.data.Tag;
 import art.merls.sessiontoolmaven.generators.powers.PowerDialog;
 import art.merls.sessiontoolmaven.generators.powers.SuperPowerGenerator;
+import art.merls.sessiontoolmaven.ui.EmojiPicker;
 import art.merls.sessiontoolmaven.ui.StatsDialog;
 import art.merls.sessiontoolmaven.ui.TagToggleButten;
 import art.merls.sessiontoolmaven.util.*;
@@ -61,6 +62,8 @@ public class SessionToolController implements Initializable {
     @FXML
     private Button createNoteButton;
     @FXML
+    private Button emojiButton;
+    @FXML
     private TextField noteInputField;
     @FXML
     private ComboBox<Campaign> campaignComboBox;
@@ -103,6 +106,14 @@ public class SessionToolController implements Initializable {
     
     public void close() {
         System.exit(0);
+    }
+    
+    @FXML
+    private void showEmojiPicker() {
+        EmojiPicker picker = new EmojiPicker(noteInputField);
+        double x = emojiButton.localToScene(0, 0).getX() + emojiButton.getScene().getX();
+        double y = emojiButton.localToScene(0, emojiButton.getHeight()).getY() + emojiButton.getScene().getY() + 5;
+        picker.show(x, y);
     }
     
     public List<Tag> getSelectedTagsFilter(){
