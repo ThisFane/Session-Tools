@@ -192,6 +192,68 @@ public class SessionToolController implements Initializable {
         sessionComboBox.getSelectionModel().select(newSession);
     }
     
+    @FXML
+    public void deleteSession() {
+        Session selectedSession = getSelectedSession();
+        if (selectedSession == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("No Session Selected");
+            alert.setHeaderText("Please select a session first.");
+            alert.setContentText("No session is currently selected to delete.");
+            alert.getDialogPane().getStylesheets().add(getClass().getResource(ResourceLocation.getStyleSheet()).toExternalForm());
+            alert.showAndWait();
+            return;
+        }
+    
+        Campaign selectedCampaign = getSelectedCampaign();
+        if (selectedCampaign == null) return;
+    
+        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmAlert.setTitle("Delete Session");
+        confirmAlert.setHeaderText("Are you sure you want to delete this session?");
+        confirmAlert.setContentText("This will permanently delete the selected session and all of its notes. This action cannot be undone.");
+        confirmAlert.getDialogPane().getStylesheets().add(getClass().getResource(ResourceLocation.getStyleSheet()).toExternalForm());
+        
+        confirmAlert.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                selectedCampaign.removeSession(selectedSession);
+                sessionComboBox.getSelectionModel().clearSelection();
+                reloadData();
+            }
+        });
+    }
+    
+    @FXML
+    public void deleteCampaign() {
+        Campaign selectedCampaign = getSelectedCampaign();
+        if (selectedCampaign == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("No Campaign Selected");
+            alert.setHeaderText("Please select a campaign first.");
+            alert.setContentText("No campaign is currently selected to delete.");
+            alert.getDialogPane().getStylesheets().add(getClass().getResource(ResourceLocation.getStyleSheet()).toExternalForm());
+            alert.showAndWait();
+            return;
+        }
+    
+        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmAlert.setTitle("Delete Campaign");
+        confirmAlert.setHeaderText("Are you sure you want to delete \"" + selectedCampaign.getName() + "\"?");
+        confirmAlert.setContentText("This will permanently delete the campaign \"" + selectedCampaign.getName() + "\" and all of its sessions and notes. This action cannot be undone.");
+        confirmAlert.getDialogPane().getStylesheets().add(getClass().getResource(ResourceLocation.getStyleSheet()).toExternalForm());
+        
+        confirmAlert.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                campaignComboBox.getItems().remove(selectedCampaign);
+                clearSessionSelection();
+                if (!campaignComboBox.getItems().isEmpty()) {
+                    campaignComboBox.getSelectionModel().selectFirst();
+                }
+                reloadData();
+            }
+        });
+    }
+    
     public void reloadData() {
         if (campaignComboBox.getItems().isEmpty()) return;
         
