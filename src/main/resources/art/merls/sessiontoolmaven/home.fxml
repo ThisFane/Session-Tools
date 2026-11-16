@@ -27,6 +27,7 @@
                <items>
                   <MenuItem mnemonicParsing="false" onAction="#close" text="Close" />
                   <MenuItem mnemonicParsing="false" onAction="#openDataFolder" text="Open data folder" />
+                  <MenuItem mnemonicParsing="false" onAction="#exportAsMarkdown" text="Export as Markdown" />
                </items>
             </Menu>
             <Menu mnemonicParsing="false" text="Edit">
