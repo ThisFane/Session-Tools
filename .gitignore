@@ -192,3 +192,6 @@ $RECYCLE.BIN/
 
 ### Campaign ###
 *.json
+/src/main/java/art/merls/sessiontoolmaven/util/BackupManager.java
+/src/main/resources/art/merls/sessiontoolmaven/settings.fxml
+/src/main/java/art/merls/sessiontoolmaven/SettingsDialogController.java
