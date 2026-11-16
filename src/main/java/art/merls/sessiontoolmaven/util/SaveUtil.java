@@ -11,10 +11,20 @@ public class SaveUtil {
     private static final String SAVE_FILE_LOCATION = SystemUtils.getUserHomePath() + "/" + SceneSetupUtil.getDefaultTitle() + "/campaign/data.json";
     
     /**
+     * Default location for backups
+     * */
+    private static final String BACKUP_LOCATION = SystemUtils.getUserHomePath() + "/" + SceneSetupUtil.getDefaultTitle() + "/backups";
+    
+    /**
      * Default location for data for development inside an IDE.
      * */
     private static final String SAVE_LOCATION_DEV = "campaign";
     private static final String SAVE_FILE_LOCATION_DEV = "campaign/data.json";
+    
+    /**
+     * Default location for backups for development inside an IDE.
+     * */
+    private static final String BACKUP_LOCATION_DEV = "backups";
     
     /**
      * Custom location that can be changed by the user.
@@ -55,6 +65,17 @@ public class SaveUtil {
         return SAVE_FILE_LOCATION;
     }
     
+    
+    /**
+     * Selects the right path and returns it.
+     * @return the backup directory path
+     */
+    public static String getBackupLocation() {
+        if (isInDevelopmentEnvironment) {
+            return BACKUP_LOCATION_DEV;
+        }
+        return BACKUP_LOCATION;
+    }
     
     /**
      * This mode affects the default

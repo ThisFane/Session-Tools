@@ -21,7 +21,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.TextField;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.layout.*;
+import javafx.scene.Parent;
 import javafx.scene.text.Text;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -39,6 +41,7 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -81,6 +84,13 @@ public class SessionToolController implements Initializable {
     private Tab searchTab;
     private final List<TagToggleButten> tagToggleButtons = new ArrayList<>();
     private final List<TagToggleButten> tagFilterButtons = new ArrayList<>();
+    
+    // Auto backup settings
+    private boolean autoBackupEnabled = true;
+    private int maxBackups = 10;
+    
+    @FXML
+    private javafx.scene.control.MenuItem settingsMenuItem;
 
     
     public void close() {
@@ -546,6 +556,12 @@ public class SessionToolController implements Initializable {
         } catch (IOException e) {
             e.printStackTrace();
         }
+        
+        // Auto backup if enabled
+        if (autoBackupEnabled) {
+            BackupManager.backupIfDue();
+            BackupManager.cleanupOldBackups(maxBackups);
+        }
     }
     
     
@@ -573,6 +589,88 @@ public class SessionToolController implements Initializable {
             }
         } catch (IOException e) {
             System.err.println("Error loading data: " + e.getMessage());
+        }
+        
+        // Load backup settings from a separate settings file
+        loadBackupSettings();
+    }
+    
+    private void loadBackupSettings() {
+        var settingsPath = Paths.get(SaveUtil.getSaveLocation(), "settings.json");
+        if (!Files.exists(settingsPath)) {
+            return;
+        }
+        
+        try (var reader = Files.newBufferedReader(settingsPath)) {
+            var gson = new GsonBuilder().create();
+            com.google.gson.JsonObject json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+            
+            if (json.has("autoBackupEnabled")) {
+                autoBackupEnabled = json.get("autoBackupEnabled").getAsBoolean();
+            }
+            if (json.has("maxBackups")) {
+                maxBackups = json.get("maxBackups").getAsInt();
+            }
+            if (json.has("lastBackupTime")) {
+                String timeStr = json.get("lastBackupTime").getAsString();
+                try {
+                    BackupManager.setLastBackupTime(Instant.parse(timeStr));
+                } catch (Exception e) {
+                    // Ignore parse errors
+                }
+            }
+            
+            System.out.println("Backup settings loaded: autoBackup=" + autoBackupEnabled + ", maxBackups=" + maxBackups);
+        } catch (IOException e) {
+            System.err.println("Error loading backup settings: " + e.getMessage());
+        }
+    }
+    
+    private void saveBackupSettings() {
+        var settingsPath = Paths.get(SaveUtil.getSaveLocation(), "settings.json");
+        try (var writer = new FileWriter(settingsPath.toFile())) {
+            var gson = new GsonBuilder().setPrettyPrinting().create();
+            com.google.gson.JsonObject json = new com.google.gson.JsonObject();
+            json.addProperty("autoBackupEnabled", autoBackupEnabled);
+            json.addProperty("maxBackups", maxBackups);
+            if (BackupManager.getLastBackupTime() != null) {
+                json.addProperty("lastBackupTime", BackupManager.getLastBackupTime().toString());
+            }
+            gson.toJson(json, writer);
+        } catch (IOException e) {
+            System.err.println("Error saving backup settings: " + e.getMessage());
+        }
+    }
+    
+    @FXML
+    public void openSettingsDialog() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(ResourceLocation.getSettingsDialog()));
+            Parent root = loader.load();
+            
+            SettingsDialogController controller = loader.getController();
+            controller.setAutoBackupEnabled(autoBackupEnabled);
+            controller.setMaxBackups(maxBackups);
+            controller.setOnAutoBackupChanged(enabled -> {
+                autoBackupEnabled = enabled;
+            });
+            controller.setOnMaxBackupsChanged(max -> {
+                maxBackups = max;
+            });
+            controller.setOnSave(v -> {
+                saveBackupSettings();
+                System.out.println("Settings saved: autoBackup=" + autoBackupEnabled + ", maxBackups=" + maxBackups);
+            });
+            
+            Stage stage = new Stage();
+            stage.setTitle("Settings");
+            stage.setScene(new javafx.scene.Scene(root));
+            stage.getScene().getStylesheets().add(getClass().getResource(ResourceLocation.getStyleSheet()).toExternalForm());
+            stage.setResizable(false);
+            stage.showAndWait();
+        } catch (Exception e) {
+            System.err.println("Error opening settings dialog: " + e.getMessage());
+            e.printStackTrace();
         }
     }
     
