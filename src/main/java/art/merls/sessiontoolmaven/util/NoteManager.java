@@ -19,8 +19,10 @@ public class NoteManager {
         if (selectedSession == null) return;
         var notes = selectedSession.getNotes();
         noteAnchor.getChildren().clear();
+        String searchText = sessionToolController.getSearchText().trim().toLowerCase();
         for (Note note : notes) {
             if (!sessionToolController.getSelectedTagsFilter().isEmpty() && !note.hasTag(sessionToolController.getSelectedTagsFilter())) continue;
+            if (!searchText.isEmpty() && !note.getContent().toLowerCase().contains(searchText)) continue;
             new NoteBox<>(note, noteAnchor, sessionToolController);
         }
     }
