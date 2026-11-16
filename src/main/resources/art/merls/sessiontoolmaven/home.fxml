@@ -53,7 +53,7 @@
                </items></Menu>
             <Menu mnemonicParsing="false" text="Help">
                <items>
-                  <MenuItem mnemonicParsing="false" text="About" />
+                  <MenuItem mnemonicParsing="false" onAction="#showAboutDialog" text="About" />
                </items>
             </Menu>
          </menus>
