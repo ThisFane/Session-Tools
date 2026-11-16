@@ -36,6 +36,7 @@
                   <MenuItem mnemonicParsing="false" onAction="#onEditCampaign" text="Edit Campaign" />
                   <MenuItem mnemonicParsing="false" onAction="#deleteCampaign" text="Delete Campaign" />
                   <MenuItem mnemonicParsing="false" onAction="#deleteSession" text="Delete Session" />
+                  <MenuItem mnemonicParsing="false" onAction="#openStatsDialog" text="Stats" />
                   <MenuItem fx:id="settingsMenuItem" mnemonicParsing="false" onAction="#openSettingsDialog" text="Settings" />
                </items>
             </Menu>

@@ -6,6 +6,7 @@ import art.merls.sessiontoolmaven.data.Session;
 import art.merls.sessiontoolmaven.data.Tag;
 import art.merls.sessiontoolmaven.generators.powers.PowerDialog;
 import art.merls.sessiontoolmaven.generators.powers.SuperPowerGenerator;
+import art.merls.sessiontoolmaven.ui.StatsDialog;
 import art.merls.sessiontoolmaven.ui.TagToggleButten;
 import art.merls.sessiontoolmaven.util.*;
 import com.google.gson.GsonBuilder;
@@ -523,6 +524,10 @@ public class SessionToolController implements Initializable {
         return campaignComboBox.getSelectionModel().getSelectedItem();
     }
     
+    public javafx.scene.Scene getScene() {
+        return mainBox.getScene();
+    }
+    
     /**
      * Populates the sessionComboBox with the provided list of sessions.
      * This method adds all items from the given session list to the sessionComboBox's item list.
@@ -663,6 +668,20 @@ public class SessionToolController implements Initializable {
         }
     }
     
+    private StatsDialog statsDialog;
+
+    @FXML
+    public void openStatsDialog() {
+        statsDialog = new StatsDialog(this, () -> {
+            Platform.runLater(() -> {
+                if (statsDialog != null && statsDialog.getStage().isShowing()) {
+                    statsDialog.updateStats(getSelectedCampaign());
+                }
+            });
+        });
+        statsDialog.show();
+    }
+
     @FXML
     public void openSettingsDialog() {
         try {
