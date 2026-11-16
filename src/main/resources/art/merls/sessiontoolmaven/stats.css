@@ -1,0 +1,168 @@
+/* =========================
+   Stats Dialog Chart Styling
+   ========================= */
+
+/* Chart background */
+.chart {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+/* Chart plot area */
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+/* Chart legend */
+.chart-legend {
+    -fx-background-color: transparent;
+}
+
+.legend-label {
+    -fx-text-fill: #ccc;
+    -fx-font-size: 11px;
+}
+
+/* Axis styling */
+.axis {
+    -fx-tick-label-fill: #aaa;
+    -fx-label-font-size: 11px;
+}
+
+.axis-label {
+    -fx-text-fill: #aaa;
+    -fx-font-size: 11px;
+}
+
+/* X axis */
+.chart-horizontal-axis {
+    -fx-base: #2b2b2b;
+}
+
+/* Y axis */
+.chart-vertical-axis {
+    -fx-base: #2b2b2b;
+}
+
+/* Grid lines */
+.chart-vertical-grid-lines,
+.chart-horizontal-grid-lines {
+    -fx-stroke: #3a3a3a;
+    -fx-stroke-width: 0.5;
+}
+
+/* Bar chart */
+.default-color0.chart-bar {
+    -fx-bar-fill: #7b3fe4;
+}
+
+.default-color1.chart-bar {
+    -fx-bar-fill: #9b5de5;
+}
+
+.default-color2.chart-bar {
+    -fx-bar-fill: #652dc1;
+}
+
+.default-color3.chart-bar {
+    -fx-bar-fill: #845ec2;
+}
+
+.default-color4.chart-bar {
+    -fx-bar-fill: #a576f0;
+}
+
+/* Line chart */
+.default-color0.chart-line {
+    -fx-stroke: #7b3fe4;
+}
+
+.default-color1.chart-line {
+    -fx-stroke: #9b5de5;
+}
+
+.default-color0.chart-symbol {
+    -fx-fill: #7b3fe4;
+}
+
+.default-color1.chart-symbol {
+    -fx-fill: #9b5de5;
+}
+
+/* Pie chart */
+.chart-pie {
+    -fx-border-color: #2b2b2b;
+    -fx-border-width: 1;
+}
+
+.chart-pie-label {
+    -fx-text-fill: white;
+}
+
+.chart-pie-label-line {
+    -fx-stroke: #aaa;
+}
+
+/* Pie chart colors */
+.default-color0.chart-pie {
+    -fx-pie-color: #7b3fe4;
+}
+
+.default-color1.chart-pie {
+    -fx-pie-color: #9b5de5;
+}
+
+.default-color2.chart-pie {
+    -fx-pie-color: #652dc1;
+}
+
+.default-color3.chart-pie {
+    -fx-pie-color: #845ec2;
+}
+
+.default-color4.chart-pie {
+    -fx-pie-color: #a576f0;
+}
+
+.default-color5.chart-pie {
+    -fx-pie-color: #b78df5;
+}
+
+.default-color6.chart-pie {
+    -fx-pie-color: #5a25a0;
+}
+
+.default-color7.chart-pie {
+    -fx-pie-color: #c9a4f7;
+}
+
+.default-color8.chart-pie {
+    -fx-pie-color: #4a1a80;
+}
+
+.default-color9.chart-pie {
+    -fx-pie-color: #d4b8fa;
+}
+
+.default-color10.chart-pie {
+    -fx-pie-color: #3a1060;
+}
+
+/* Toggle button styling for chart type switches */
+.toggle-button:selected {
+    -fx-background-color: #7b3fe4 !important;
+}
+
+/* Scroll bar for chart areas */
+.chart-scroll-pane {
+    -fx-background-color: transparent;
+}
+
+.chart-scroll-pane > .scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.chart-scroll-pane > .scroll-bar .thumb {
+    -fx-background-color: #555;
+    -fx-background-radius: 0;
+}
