@@ -46,6 +46,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.function.UnaryOperator;
 
@@ -676,28 +677,50 @@ public class SessionToolController implements Initializable {
     
     @FXML
     public void exportAsMarkdown() {
-        Campaign selectedCampaign = getSelectedCampaign();
-        if (selectedCampaign == null) {
+        List<Campaign> allCampaigns = campaignComboBox.getItems();
+        if (allCampaigns.isEmpty()) {
             Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("No Campaign Selected");
-            alert.setHeaderText("Please select a campaign first.");
-            alert.setContentText("No campaign is currently selected to export.");
+            alert.setTitle("No Campaigns");
+            alert.setHeaderText("No campaigns to export.");
+            alert.setContentText("Create at least one campaign before exporting.");
             alert.showAndWait();
             return;
         }
         
-        String markdown = generateMarkdown(selectedCampaign);
+        Stage stage = (Stage) mainBox.getScene().getWindow();
+        MarkdownExportDialog dialog = new MarkdownExportDialog(allCampaigns);
+        if (!dialog.show(stage)) {
+            return; // User cancelled
+        }
         
-        String sanitizedName = selectedCampaign.getName().replaceAll("[^a-zA-Z0-9\\s-]", "_");
+        Map<Campaign, Map<Session, List<Note>>> selectedData = dialog.getSelectedData();
+        if (selectedData.isEmpty()) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("No Sessions Selected");
+            alert.setHeaderText("No sessions to export.");
+            alert.setContentText("Please select at least one session to export.");
+            alert.showAndWait();
+            return;
+        }
+        
+        String markdown = generateMarkdownMulti(selectedData);
+        
+        // Build a filename from selected campaign names
+        String sanitizedName;
+        if (selectedData.size() == 1) {
+            sanitizedName = selectedData.keySet().iterator().next().getName().replaceAll("[^a-zA-Z0-9\\s-]", "_");
+        } else {
+            sanitizedName = "Export_" + selectedData.size() + "_campaigns";
+        }
+        
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Export Campaign as Markdown");
+        fileChooser.setTitle("Export Campaigns as Markdown");
         fileChooser.setInitialFileName(sanitizedName + ".md");
         fileChooser.getExtensionFilters().addAll(
                 new FileChooser.ExtensionFilter("Markdown Files", "*.md"),
                 new FileChooser.ExtensionFilter("All Files", "*.*")
         );
         
-        Stage stage = (Stage) mainBox.getScene().getWindow();
         File file = fileChooser.showSaveDialog(stage);
         if (file == null) {
             return;
@@ -705,28 +728,94 @@ public class SessionToolController implements Initializable {
         
         try (FileWriter writer = new FileWriter(file)) {
             writer.write(markdown);
-            System.out.println("Campaign exported to: " + file.getAbsolutePath());
+            System.out.println("Campaigns exported to: " + file.getAbsolutePath());
         } catch (IOException e) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Export Failed");
-            alert.setHeaderText("Failed to export campaign.");
+            alert.setHeaderText("Failed to export campaigns.");
             alert.setContentText("Error: " + e.getMessage());
             alert.showAndWait();
             e.printStackTrace();
         }
     }
     
-    private String generateMarkdown(Campaign campaign) {
+    private String generateMarkdownMulti(Map<Campaign, Map<Session, List<Note>>> selectedData) {
+        StringBuilder sb = new StringBuilder();
+        int campaignIndex = 0;
+        
+        for (Map.Entry<Campaign, Map<Session, List<Note>>> entry : selectedData.entrySet()) {
+            Campaign campaign = entry.getKey();
+            Map<Session, List<Note>> sessionNotesMap = entry.getValue();
+            
+            if (campaignIndex > 0) {
+                sb.append("---\n\n");
+            }
+            
+            sb.append("# ").append(escapeMarkdown(campaign.getName())).append("\n\n");
+            
+            int sessionIndex = 0;
+            for (Map.Entry<Session, List<Note>> sessEntry : sessionNotesMap.entrySet()) {
+                Session session = sessEntry.getKey();
+                List<Note> notes = sessEntry.getValue();
+                sessionIndex++;
+                
+                sb.append("## Session ").append(sessionIndex)
+                  .append(" - ").append(session.getDateAsString()).append("\n\n");
+                
+                // If notes is null, use all notes; otherwise use the selected notes
+                if (notes == null) {
+                    notes = session.getNotes();
+                }
+                if (notes.isEmpty()) {
+                    sb.append("*No notes in this session.*\n\n");
+                    continue;
+                }
+                
+                for (Note note : notes) {
+                    sb.append("### Note (").append(note.getTimeAsString()).append(")\n\n");
+                    
+                    String content = note.getContent();
+                    if (content.contains("\n")) {
+                        sb.append("```\n").append(escapeMarkdown(content)).append("\n```\n\n");
+                    } else {
+                        sb.append(escapeMarkdown(content)).append("\n\n");
+                    }
+                    
+                    List<Tag> tags = note.getTags();
+                    if (!tags.isEmpty()) {
+                        sb.append("**Tags:** ");
+                        for (int j = 0; j < tags.size(); j++) {
+                            sb.append("`").append(tags.get(j).getName()).append("`");
+                            if (j < tags.size() - 1) {
+                                sb.append(", ");
+                            }
+                        }
+                        sb.append("\n\n");
+                    }
+                }
+            }
+            
+            campaignIndex++;
+        }
+        
+        return sb.toString();
+    }
+    
+    /**
+     * Generates markdown for a single campaign with filtered sessions and notes.
+     * Kept for backward compatibility.
+     */
+    private String generateMarkdown(Campaign campaign, List<Session> sessionsToExport, Map<Session, List<Note>> notesMap) {
         StringBuilder sb = new StringBuilder();
         sb.append("# ").append(escapeMarkdown(campaign.getName())).append("\n\n");
         
-        for (int i = 0; i < campaign.getSessions().size(); i++) {
-            Session session = campaign.getSessions().get(i);
+        for (int i = 0; i < sessionsToExport.size(); i++) {
+            Session session = sessionsToExport.get(i);
             sb.append("## Session ").append(i + 1)
               .append(" - ").append(session.getDateAsString()).append("\n\n");
             
-            List<Note> notes = session.getNotes();
-            if (notes.isEmpty()) {
+            List<Note> notes = notesMap.containsKey(session) ? notesMap.get(session) : session.getNotes();
+            if (notes == null || notes.isEmpty()) {
                 sb.append("*No notes in this session.*\n\n");
                 continue;
             }
@@ -756,6 +845,267 @@ public class SessionToolController implements Initializable {
         }
         
         return sb.toString();
+    }
+    
+    @FXML
+    public void importMarkdown() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Import Markdown");
+        fileChooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("Markdown Files", "*.md"),
+                new FileChooser.ExtensionFilter("All Files", "*.*")
+        );
+        
+        Stage stage = (Stage) mainBox.getScene().getWindow();
+        List<File> files = fileChooser.showOpenMultipleDialog(stage);
+        if (files == null || files.isEmpty()) {
+            return;
+        }
+        
+        try {
+            // Parse all selected files
+            List<Campaign> parsedCampaigns = new ArrayList<>();
+            for (File file : files) {
+                List<String> lines = Files.readAllLines(file.toPath());
+                Campaign parsedCampaign = parseMarkdown(lines);
+                if (parsedCampaign != null) {
+                    parsedCampaigns.add(parsedCampaign);
+                }
+            }
+            
+            if (parsedCampaigns.isEmpty()) {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Import Failed");
+                alert.setHeaderText("Invalid Markdown Format");
+                alert.setContentText("None of the selected files contain a valid campaign structure.");
+                alert.showAndWait();
+                return;
+            }
+            
+            MarkdownImportDialog dialog = new MarkdownImportDialog(parsedCampaigns);
+            if (!dialog.show(stage)) {
+                return; // User cancelled
+            }
+            
+            List<String> chosenNames = dialog.getChosenCampaignNames();
+            List<List<Session>> selectedSessionsList = dialog.getSelectedSessionsList();
+            
+            int importedCount = 0;
+            StringBuilder importedNames = new StringBuilder();
+            
+            for (int i = 0; i < parsedCampaigns.size(); i++) {
+                String chosenName = chosenNames.get(i);
+                List<Session> selectedSessions = selectedSessionsList.get(i);
+                
+                if (selectedSessions.isEmpty()) {
+                    continue; // Skip campaigns with no sessions selected
+                }
+                
+                // Ensure unique campaign name
+                chosenName = ensureUniqueCampaignName(chosenName);
+                
+                Campaign importedCampaign = new Campaign(chosenName);
+                for (Session session : selectedSessions) {
+                    importedCampaign.addSession(session);
+                }
+                
+                addCampaign(importedCampaign);
+                importedCount++;
+                if (importedNames.length() > 0) {
+                    importedNames.append(", ");
+                }
+                importedNames.append("\"").append(importedCampaign.getName()).append("\"");
+            }
+            
+            if (importedCount == 0) {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("No Sessions Selected");
+                alert.setHeaderText("No sessions to import.");
+                alert.setContentText("Please select at least one session to import.");
+                alert.showAndWait();
+                return;
+            }
+            
+            // Select the last imported campaign
+            if (importedCount > 0) {
+                Campaign lastImported = campaignComboBox.getItems().get(campaignComboBox.getItems().size() - 1);
+                campaignComboBox.getSelectionModel().select(lastImported);
+                addSessionsToSessionSelection(lastImported.getSessions());
+                if (!lastImported.getSessions().isEmpty()) {
+                    sessionComboBox.getSelectionModel().selectLast();
+                }
+            }
+            reloadData();
+            
+            Alert success = new Alert(Alert.AlertType.INFORMATION);
+            success.setTitle("Import Successful");
+            success.setHeaderText("Campaign(s) imported");
+            success.setContentText(importedCount + " campaign(s) imported: " + importedNames.toString());
+            success.showAndWait();
+            
+        } catch (IOException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Import Failed");
+            alert.setHeaderText("Failed to import markdown.");
+            alert.setContentText("Error: " + e.getMessage());
+            alert.showAndWait();
+            e.printStackTrace();
+        }
+    }
+    
+    private String ensureUniqueCampaignName(String name) {
+        if (name == null || name.isEmpty()) {
+            return "Imported Campaign";
+        }
+        if (!isCampaignNameTaken(name)) {
+            return name;
+        }
+        int suffix = 1;
+        while (true) {
+            String newName = name + " (" + suffix + ")";
+            if (!isCampaignNameTaken(newName)) {
+                return newName;
+            }
+            suffix++;
+        }
+    }
+    
+    private boolean isCampaignNameTaken(String name) {
+        return campaignComboBox.getItems().stream().anyMatch(c -> c.getName().equalsIgnoreCase(name));
+    }
+    
+    private Campaign parseMarkdown(List<String> lines) {
+        String campaignName = null;
+        Campaign campaign = null;
+        Session currentSession = null;
+        StringBuilder noteContent = new StringBuilder();
+        boolean inCodeBlock = false;
+        List<Tag> currentTags = new ArrayList<>();
+        
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i).trim();
+            
+            // Campaign name (H1)
+            if (line.startsWith("# ") && !line.startsWith("## ")) {
+                campaignName = unescapeMarkdown(line.substring(2).trim());
+                campaign = new Campaign(campaignName);
+                continue;
+            }
+            
+            // Session header (H2)
+            if (line.startsWith("## ") && !line.startsWith("### ")) {
+                // Save previous note if any
+                if (currentSession != null && noteContent.length() > 0) {
+                    currentSession.addNote(noteContent.toString().trim(), currentTags);
+                    noteContent.setLength(0);
+                    currentTags.clear();
+                }
+                
+                String sessionText = line.substring(3).trim();
+                // Try to parse date from "Session N - Date" format
+                Session session = new Session();
+                if (sessionText.contains(" - ")) {
+                    String datePart = sessionText.split(" - ", 2)[1].trim();
+                    try {
+                        LocalDateTime sessionTime = LocalDateTime.parse(datePart, DateTimeFormatter.ofPattern("dd MMMM yyyy"));
+                        session.setDate(sessionTime);
+                    } catch (Exception e) {
+                        // Use current time if parsing fails
+                    }
+                }
+                currentSession = session;
+                if (campaign != null) {
+                    campaign.addSession(session);
+                }
+                continue;
+            }
+            
+            // Note header (H3)
+            if (line.startsWith("### ") && !line.startsWith("#### ")) {
+                // Save previous note if any
+                if (currentSession != null && noteContent.length() > 0) {
+                    currentSession.addNote(noteContent.toString().trim(), currentTags);
+                    noteContent.setLength(0);
+                    currentTags.clear();
+                }
+                continue;
+            }
+            
+            // Code block delimiter
+            if (line.startsWith("```")) {
+                inCodeBlock = !inCodeBlock;
+                continue;
+            }
+            
+            // Tags line
+            if (line.startsWith("**Tags:**")) {
+                String tagsPart = line.substring(9).trim();
+                currentTags = parseTags(tagsPart);
+                continue;
+            }
+            
+            // Skip empty lines and "No notes" placeholder
+            if (line.isEmpty() || line.equals("*No notes in this session.*")) {
+                continue;
+            }
+            
+            // Note content
+            if (currentSession != null) {
+                String contentLine = unescapeMarkdown(line);
+                if (inCodeBlock) {
+                    if (noteContent.length() > 0) {
+                        noteContent.append("\n");
+                    }
+                    noteContent.append(contentLine);
+                } else {
+                    if (noteContent.length() > 0) {
+                        noteContent.append(" ");
+                    }
+                    noteContent.append(contentLine);
+                }
+            }
+        }
+        
+        // Save last note if any
+        if (currentSession != null && noteContent.length() > 0) {
+            currentSession.addNote(noteContent.toString().trim(), currentTags);
+        }
+        
+        return campaign;
+    }
+    
+    private List<Tag> parseTags(String tagsText) {
+        List<Tag> tags = new ArrayList<>();
+        // Parse tags wrapped in backticks: `tag1`, `tag2`
+        java.util.regex.Pattern pattern = java.util.regex.Pattern.compile("`([^`]+)`");
+        java.util.regex.Matcher matcher = pattern.matcher(tagsText);
+        while (matcher.find()) {
+            tags.add(new Tag(matcher.group(1)));
+        }
+        return tags;
+    }
+    
+    private String unescapeMarkdown(String text) {
+        if (text == null) return "";
+        return text.replace("\\\\", "\\")
+                   .replace("\\*", "*")
+                   .replace("\\_", "_")
+                   .replace("\\`", "`")
+                   .replace("\\[", "[")
+                   .replace("\\]", "]")
+                   .replace("\\(", "(")
+                   .replace("\\)", ")")
+                   .replace("\\#", "#")
+                   .replace("\\+", "+")
+                   .replace("\\-", "-")
+                   .replace("\\=", "=")
+                   .replace("\\>", ">")
+                   .replace("\\|", "|")
+                   .replace("\\{", "{")
+                   .replace("\\}", "}")
+                   .replace("\\~", "~")
+                   .replace("\\^", "^")
+                   .replace("\\&", "&");
     }
     
     private String escapeMarkdown(String text) {
