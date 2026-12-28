@@ -12,6 +12,8 @@ target/
 *.iws
 *.iml
 *.ipr
+*.fish
+*.ps1
 
 ### Eclipse ###
 .apt_generated
