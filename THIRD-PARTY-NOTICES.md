@@ -4,13 +4,13 @@ Session Tools includes third-party data and software. Their licenses apply to th
 
 ## Superpower Wiki power data
 
-The power data bundled with Session Tool is derived from the Superpower Wiki at Fandom and is compiled and formatted as JSON for use in the application. The bundled data identifies its source, and individual source-page URLs are preserved where available.
+The power data bundled with Session Tools is derived from the Superpower Wiki at Fandom and is compiled and formatted as JSON for use in the application. The bundled data identifies its source, and individual source-page URLs are preserved where available.
 
 Attribution: Data from the Superpower Wiki at Fandom  
 Source: <https://powerlisting.fandom.com>  
 License: [Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)](<https://creativecommons.org/licenses/by-sa/3.0/>)
 
-The data is subject to the CC BY-SA 3.0 terms, including attribution, identification of adaptations, and share-alike requirements for adaptations. Those terms apply to the data, not automatically to unrelated Session Tool code or other components.
+The data is subject to the CC BY-SA 3.0 terms, including attribution, identification of adaptations, and share-alike requirements for adaptations. Those terms apply to the data, not automatically to unrelated Session Tools code or other components.
 
 ## Direct software dependencies
 

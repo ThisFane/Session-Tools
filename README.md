@@ -4,12 +4,12 @@
 
 Session Tools is a desktop app for game masters who have enough lore, NPCs, plot twists, and suspiciously specific tavern names to keep track of.
 
-The project is currently **focused on Masks: A New Generation**, with features and workflows designed around running Masks campaigns. The goal is to grow Session Tool into a more general tabletop campaign tool, with support for additional systems and games in the future.
+The project is currently **focused on Masks: A New Generation**, with features and workflows designed around running Masks campaigns. The goal is to grow Session Tools into a more general tabletop campaign tool, with support for additional systems and games in the future.
 
 Organize your **campaigns**, **sessions**, **notes**, and **tags** in one place, so you can spend less time digging through files and more time making questionable decisions for your players.
 
 <p align="center">
-  <img src="./Session_Tools.png" alt="Session Tool screenshot" width="900">
+  <img src="./Session_Tools.png" alt="Session Tools screenshot" width="900">
 </p>
 
 
@@ -46,7 +46,7 @@ Because "I'll remember that" is not a reliable data storage format.
 
 #### Text Formatting
 
-Session Tool supports simple formatting for notes:
+Session Tools supports simple formatting for notes:
 
 | Syntax | Result |
 |---|---|
@@ -99,7 +99,7 @@ Your campaign stays yours.
 
 ## Getting Started
 
-Session Tool requires **Java 27**.
+Session Tools requires **Java 27**.
 
 From the project directory, run:
 
@@ -125,6 +125,6 @@ Session Tools is built around a simple idea:
 
 Right now, that means **Masks: A New Generation**. In the future, the plan is to expand beyond Masks and support more tabletop systems while keeping the same simple workflow.
 
-Whether you're running a superhero drama, a fantasy epic, a deeply unserious one-shot, or a campaign where three sessions somehow became a romance subplot, Session Tool keeps the notes together.
+Whether you're running a superhero drama, a fantasy epic, a deeply unserious one-shot, or a campaign where three sessions somehow became a romance subplot, Session Tools keeps the notes together.
 
 **Less digging through files. More rolling dice.**

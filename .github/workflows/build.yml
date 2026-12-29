@@ -9,9 +9,9 @@ permissions:
   contents: read
 
 env:
-  APP_NAME: "SessionTool"
-  MODULE_NAME: "art.merls.sessiontoolmaven"
-  MAIN_CLASS: "art.merls.sessiontoolmaven.SessionToolLauncher"
+  APP_NAME: "Session Tools"
+  MODULE_NAME: "art.merls.sessiontools"
+  MAIN_CLASS: "art.merls.sessiontools.SessionToolsLauncher"
   APPIMAGETOOL_VERSION: "1.9.1"
   APPIMAGETOOL_SHA256: "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
 
@@ -109,33 +109,33 @@ jobs:
             --java-options "-Djavafx.suppressPreviewWarning=true" \
             --java-options "--enable-native-access=javafx.graphics" \
             --java-options "--enable-final-field-mutation=com.google.gson" \
-            --icon src/main/resources/art/merls/sessiontoolmaven/icon.png \
+            --icon src/main/resources/art/merls/sessiontools/icon.png \
             --dest target
 
       - name: Create AppImage
         run: |
-          mkdir -p target/SessionTool.AppDir/usr
-          cp -a target/SessionTool/. target/SessionTool.AppDir/usr/
+          mkdir -p target/sessiontools.AppDir/usr
+          cp -a target/sessiontools/. target/sessiontools.AppDir/usr/
 
-          cat > target/SessionTool.AppDir/AppRun <<'EOF'
+          cat > target/sessiontools.AppDir/AppRun <<'EOF'
           #!/bin/sh
           HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-          exec "$HERE/usr/bin/SessionTool" "$@"
+          exec "$HERE/usr/bin/sessiontools" "$@"
           EOF
-          chmod +x target/SessionTool.AppDir/AppRun
+          chmod +x target/sessiontools.AppDir/AppRun
 
-          cat > target/SessionTool.AppDir/SessionTool.desktop <<'EOF'
+          cat > target/sessiontools.AppDir/sessiontools.desktop <<'EOF'
           [Desktop Entry]
           Type=Application
-          Name=SessionTool
-          Exec=SessionTool
-          Icon=SessionTool
+          Name=sessiontools
+          Exec=sessiontools
+          Icon=sessiontools
           Categories=Utility;
           Terminal=false
           EOF
 
-          cp src/main/resources/art/merls/sessiontoolmaven/icon.png \
-            target/SessionTool.AppDir/SessionTool.png
+          cp src/main/resources/art/merls/sessiontools/icon.png \
+            target/sessiontools.AppDir/sessiontools.png
 
           wget -q \
             "https://github.com/AppImage/appimagetool/releases/download/$APPIMAGETOOL_VERSION/appimagetool-x86_64.AppImage" \
@@ -145,21 +145,21 @@ jobs:
 
           ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
             target/appimagetool \
-            target/SessionTool.AppDir \
-            target/SessionTool-x86_64.AppImage
+            target/sessiontools.AppDir \
+            target/sessiontools-x86_64.AppImage
 
       - name: Generate SHA256 checksum
         run: |
           cd target
-          sha256sum SessionTool-x86_64.AppImage > SHA256SUMS-linux
+          sha256sum sessiontools-x86_64.AppImage > SHA256SUMS-linux
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: SessionTool-linux
+          name: sessiontools-linux
           if-no-files-found: error
           path: |
-            target/SessionTool-x86_64.AppImage
+            target/sessiontools-x86_64.AppImage
             target/SHA256SUMS-linux
 
   build-windows:
@@ -223,10 +223,10 @@ jobs:
             "--java-options", "-Djavafx.suppressPreviewWarning=true",
             "--java-options", "--enable-native-access=javafx.graphics",
             "--java-options", "--enable-final-field-mutation=com.google.gson",
-            "--icon", "src/main/resources/art/merls/sessiontoolmaven/icon.ico",
+            "--icon", "src/main/resources/art/merls/sessiontools/icon.ico",
             "--win-dir-chooser",
             "--win-menu",
-            "--win-menu-group", "SessionTool",
+            "--win-menu-group", "sessiontools",
             "--win-shortcut",
             "--win-upgrade-uuid", "8f3c2a1e-5b7d-4c9a-9e21-6d4f0b7a3c58",
             "--dest", "target"
@@ -244,10 +244,10 @@ jobs:
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: SessionTool-windows
+          name: sessiontools-windows
           if-no-files-found: error
           path: |
-            target/SessionTool-*.msi
+            target/sessiontools-*.msi
             target/SHA256SUMS-windows
 
   release:
@@ -263,7 +263,7 @@ jobs:
       - name: Download artifacts
         uses: actions/download-artifact@v8
         with:
-          pattern: SessionTool-*
+          pattern: sessiontools-*
           merge-multiple: true
           path: release
 
@@ -274,7 +274,7 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            release/SessionTool-x86_64.AppImage
+            release/sessiontools-x86_64.AppImage
             release/SHA256SUMS-linux
-            release/SessionTool-*.msi
+            release/sessiontools-*.msi
             release/SHA256SUMS-windows
