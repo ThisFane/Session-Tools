@@ -1,18 +1,9 @@
 package art.merls.sessiontools.storage;
 
-import art.merls.sessiontools.SessionToolsController;
 import art.merls.sessiontools.data.Campaign;
 import art.merls.sessiontools.util.BackupManager;
 import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
-import javafx.fxml.FXML;
-import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.ComboBox;
-import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
 
 import java.io.FileWriter;
 import java.io.IOException;
@@ -24,13 +15,13 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class StorageManager {
     private static boolean autoBackupEnabled = true;
     private static int maxBackups = 10;
+    private static final Gson GSON = new GsonBuilder().registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter()).setPrettyPrinting().create();
+    
     
     public static int getMaxBackups() {
         return maxBackups;
@@ -48,149 +39,110 @@ public class StorageManager {
         StorageManager.autoBackupEnabled = autoBackupEnabled;
     }
     
-    public static void save(ComboBox<Campaign> campaignComboBox) {
+    
+    // ============================================================================================
+    //                      SAVE
+    // ============================================================================================
+    
+    public static void save(List<Campaign> campaigns) {
+       
+        prepareDirectory();
+        
+        var campaignNames = new ArrayList<String>();
+                
+        saveCampaigns(campaigns, campaignNames);
+        
+        saveIndex(campaignNames);
+        
+        backup();
+    }
+    
+    private static void prepareDirectory() {
         SaveUtil.getCampaignsDirPath();
-        
-        var gson = new GsonBuilder()
-                           .registerTypeAdapter(LocalDateTime.class,
-                                   (JsonSerializer<LocalDateTime>)
-                                           (src, typeOfSrc, context)
-                                                   -> new JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)))
-                           .setPrettyPrinting()
-                           .create();
-        
-        var campaigns = campaignComboBox.getItems();
-        
+    }
+    
+    private static void saveCampaigns(List<Campaign> campaigns, List<String> campaignNames) {
         for (Campaign campaign : campaigns) {
             try (var writer = new FileWriter(SaveUtil.getCampaignFile(campaign))) {
-                gson.toJson(campaign, writer);
+                GSON.toJson(campaign, writer);
+                campaignNames.add(campaign.getName());
             } catch (IOException e) {
                 e.printStackTrace();
             }
         }
-        
+    }
+    
+    private static void saveIndex(List<String> campaignNames) {
         try (var writer = new FileWriter(SaveUtil.getCampaignIndexFile())) {
-            List<String> campaignNames = new ArrayList<>();
-            for (Campaign campaign : campaigns) {
-                campaignNames.add(campaign.getName());
-            }
-            gson.toJson(campaignNames, writer);
+            GSON.toJson(campaignNames, writer);
         } catch (IOException e) {
             e.printStackTrace();
         }
-        
+    }
+    
+    private static void backup() {
         if (autoBackupEnabled) {
             BackupManager.backupIfDue();
             BackupManager.cleanupOldBackups(maxBackups);
         }
     }
     
+    // ============================================================================================
+    //                      Load
+    // ============================================================================================
     
-    public static void load(ComboBox<Campaign> campaignComboBox, VBox mainBox) {
-        var gson = new GsonBuilder()
-                           .registerTypeAdapter(
-                                   LocalDateTime.class, (JsonDeserializer<LocalDateTime>) (json, typeOfT, context) ->
-                                                                                                  LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME))
-                           .create();
-        
+    public static List<Campaign> load() {
         var indexFilePath = Paths.get(SaveUtil.getCampaignIndexFile());
-        var oldDataFilePath = Paths.get(SaveUtil.getSaveFileLocation());
+        
+        var campaigns = new ArrayList<Campaign>();
         
         if (Files.exists(indexFilePath)) {
-            loadFromNewFormat(gson, campaignComboBox);
-            return;
-        }
-        
-        if (Files.exists(oldDataFilePath)) {
-            migrateFromOldFormat(gson, campaignComboBox, mainBox);
-            return;
+            loadCampaignsFromIndex(campaigns);
         }
         
         loadBackupSettings();
+        return campaigns;
     }
     
     
-    public static void deleteCampaign(SessionToolsController sessionToolsController, Campaign selectedCampaign, ComboBox<Campaign> campaignComboBox) {
-        if (selectedCampaign == null) {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("No Campaign Selected");
-            alert.setHeaderText("Please select a campaign first.");
-            alert.setContentText("No campaign is currently selected to delete.");
-            alert.getDialogPane().getStylesheets().add(SessionToolsController.class.getResource(ResourceLocation.getStyleSheet()).toExternalForm());
-            alert.showAndWait();
-            return;
-        }
+    private static void loadCampaignsFromIndex(List<Campaign> campaigns) {
+        Path indexFile = Paths.get(SaveUtil.getCampaignIndexFile());
         
-        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmAlert.setTitle("Delete Campaign");
-        confirmAlert.setHeaderText("Are you sure you want to delete \"" + selectedCampaign.getName() + "\"?");
-        confirmAlert.setContentText("This will permanently delete the campaign \"" + selectedCampaign.getName() + "\" and all of its sessions and notes. This action cannot be undone.");
-        confirmAlert.getDialogPane().getStylesheets().add(SessionToolsController.class.getResource(ResourceLocation.getStyleSheet()).toExternalForm());
-        
-        confirmAlert.showAndWait().ifPresent(response -> {
-            if (response == ButtonType.OK) {
-                // Delete the campaign's individual file
-                try {
-                    Path campaignFile = Paths.get(SaveUtil.getCampaignFile(selectedCampaign));
-                    if (Files.exists(campaignFile)) {
-                        Files.delete(campaignFile);
-                    }
-                } catch (IOException e) {
-                    System.err.println("Warning: Could not delete campaign file: " + e.getMessage());
-                }
-                
-                campaignComboBox.getItems().remove(selectedCampaign);
-                sessionToolsController.clearSessionSelection();
-                if (!campaignComboBox.getItems().isEmpty()) {
-                    campaignComboBox.getSelectionModel().selectFirst();
-                }
-                sessionToolsController.reloadData();
-            }
-        });
-    }
-    
-    /**
-     * Loads campaigns from the new per-campaign file format.
-     */
-    private static void loadFromNewFormat(Gson gson, ComboBox<Campaign> campaignComboBox) {
         try {
-            String indexContent = Files.readString(Paths.get(SaveUtil.getCampaignIndexFile()));
+            String indexContent = Files.readString(indexFile);
             Type listType = new TypeToken<ArrayList<String>>() {}.getType();
-            List<String> campaignNames = gson.fromJson(indexContent, listType);
             
-            if (campaignNames == null || campaignNames.isEmpty()) {
-                loadBackupSettings();
+            List<String> campaignNames;
+            
+            try {
+                campaignNames = GSON.fromJson(indexContent, listType);
+            } catch (JsonParseException e) {
+                throw new CorruptedSaveException(indexFile, indexContent, e);
+            }
+            
+            if (campaignNames == null) {
                 return;
             }
             
-            List<Campaign> campaigns = new ArrayList<>();
             for (String name : campaignNames) {
-                // Find the campaign file by scanning the campaigns directory
-                Campaign campaign = loadCampaignByName(gson, name);
+                Campaign campaign = loadCampaignByName(name);
                 if (campaign != null) {
                     campaigns.add(campaign);
                 }
             }
             
-            if (!campaigns.isEmpty()) {
-                campaignComboBox.getItems().setAll(campaigns);
-            }
         } catch (IOException e) {
-            loadBackupSettings();
-            return;
+            e.printStackTrace();
         }
-        
-        loadBackupSettings();
     }
     
-    private static void loadBackupSettings() {
+    public static void loadBackupSettings() {
         var settingsPath = Paths.get(SaveUtil.getSaveLocation(), "settings.json");
         if (!Files.exists(settingsPath)) {
             return;
         }
         
         try (var reader = Files.newBufferedReader(settingsPath)) {
-            var gson = new GsonBuilder().create();
             com.google.gson.JsonObject json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
             
             if (json.has("autoBackupEnabled")) {
@@ -204,6 +156,7 @@ public class StorageManager {
                 try {
                     BackupManager.setLastBackupTime(Instant.parse(timeStr));
                 } catch (Exception e) {
+                    IO.println(e);
                 }
             }
             
@@ -213,247 +166,71 @@ public class StorageManager {
         }
     }
     
-    /**
-     * Migrates from the old data.json format to the new per-campaign file format.
-     */
-    private static void migrateFromOldFormat(Gson gson, ComboBox<Campaign> campaignComboBox, VBox mainBox) {
+    
+    private static Campaign loadCampaignByName(String name) {
+        Path campaignFile = Paths.get(SaveUtil.getCampaignsDir()).resolve(SaveUtil.sanitizeFileName(name) + ".json");
+        
+        String content;
         
         try {
-            String fileContent = Files.readString(Paths.get(SaveUtil.getSaveFileLocation()));
-            
-            try {
-                Type listType = new TypeToken<ArrayList<Campaign>>() {}.getType();
-                List<Campaign> campaigns = gson.fromJson(fileContent, listType);
-                
-                if (campaigns == null) {
-                    System.err.println("Migration failed: null campaigns in data.json");
-                    loadBackupSettings();
-                    return;
-                }
-                
-                SaveUtil.getCampaignsDirPath();
-                
-                for (Campaign campaign : campaigns) {
-                    try (var writer = new FileWriter(SaveUtil.getCampaignFile(campaign))) {
-                        gson.toJson(campaign, writer);
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                }
-                
-                try (var writer = new FileWriter(SaveUtil.getCampaignIndexFile())) {
-                    List<String> campaignNames = new ArrayList<>();
-                    for (Campaign campaign : campaigns) {
-                        campaignNames.add(campaign.getName());
-                    }
-                    gson.toJson(campaignNames, writer);
-                }
-                
-                Files.delete(Paths.get(SaveUtil.getSaveFileLocation()));
-                
-                campaignComboBox.getItems().setAll(campaigns);
-                loadBackupSettings();
-                
-            } catch (Exception e) {
-                System.err.println("JSON parsing error during migration: " + e.getMessage());
-                
-                
-                String fixedContent = JsonRecoveryUtil.tryFixJson(fileContent);
-                if (fixedContent != null) {
-                    System.out.println("Attempting to migrate auto-fixed JSON...");
-                    try {
-                        Type listType = new TypeToken<ArrayList<Campaign>>() {}.getType();
-                        List<Campaign> campaigns = gson.fromJson(fixedContent, listType);
-                        
-                        if (campaigns != null) {
-                            SaveUtil.getCampaignsDirPath();
-                            
-                            for (Campaign campaign : campaigns) {
-                                try (var writer = new FileWriter(SaveUtil.getCampaignFile(campaign))) {
-                                    gson.toJson(campaign, writer);
-                                } catch (IOException ioEx) {
-                                    ioEx.printStackTrace();
-                                }
-                            }
-                            
-                            try (var writer = new FileWriter(SaveUtil.getCampaignIndexFile())) {
-                                List<String> campaignNames = new ArrayList<>();
-                                for (Campaign campaign : campaigns) {
-                                    campaignNames.add(campaign.getName());
-                                }
-                                gson.toJson(campaignNames, writer);
-                            }
-                            
-                            Files.delete(Paths.get(SaveUtil.getSaveFileLocation()));
-                            
-                            campaignComboBox.getItems().setAll(campaigns);
-                            loadBackupSettings();
-                            return;
-                        }
-                    } catch (Exception fixEx) {
-                        System.err.println("Auto-fixed JSON still failed during migration: " + fixEx.getMessage());
-                    }
-                }
-                
-                System.err.println("Migration failed. Showing recovery dialog.");
-                handleJsonRecovery(campaignComboBox,fileContent, mainBox);
-                return;
-            }
-        } catch (IOException e) {
-            System.err.println("Error reading data file for migration: " + e.getMessage());
-            loadBackupSettings();
-        }
-    }
-    
-    /**
-     * Loads a campaign by name, finding the correct file in the campaigns directory.
-     */
-    private static Campaign loadCampaignByName(Gson gson, String name) {
-        try {
-            Path campaignsDir = Paths.get(SaveUtil.getCampaignsDir());
-            if (!Files.exists(campaignsDir)) {
-                return null;
-            }
-            
-            String sanitized = SaveUtil.sanitizeFileName(name);
-            Path campaignFile = campaignsDir.resolve(sanitized + ".json");
-            
-            if (!Files.exists(campaignFile)) {
-                try (var stream = Files.list(campaignsDir)) {
-                    Campaign found = stream
-                                             .filter(p -> p.toString().endsWith(".json"))
-                                             .map(p -> {
-                                                 try {
-                                                     String content = Files.readString(p);
-                                                     return gson.fromJson(content, Campaign.class);
-                                                 } catch (Exception e) {
-                                                     return null;
-                                                 }
-                                             })
-                                             .filter(c -> c != null && name.equals(c.getName()))
-                                             .findFirst()
-                                             .orElse(null);
-                    return found;
-                }
-            }
-            
-            String content = Files.readString(campaignFile);
-            return gson.fromJson(content, Campaign.class);
+            content = Files.readString(campaignFile);
         } catch (IOException e) {
             return null;
         }
+        
+        try {
+            return GSON.fromJson(content, Campaign.class);
+        } catch (JsonParseException e) {
+            throw new CorruptedSaveException(campaignFile, content, e);
+        }
     }
     
-    /**
-     * Safely gets the current stage, creating a new invisible stage if the scene is not yet attached.
-     * This is needed during initialization when mainBox.getScene() returns null.
-     */
-    private static Stage getRecoveryStage(VBox mainBox) {
-        Scene scene = mainBox.getScene();
-        if (scene != null && scene.getWindow() != null) {
-            return (Stage) scene.getWindow();
+    // ============================================================================================
+    //                      deleteCampaign
+    // ============================================================================================
+    
+    
+    public static void deleteCampaign(Campaign campaign) {
+        
+        try {
+            Path campaignFile = Paths.get(SaveUtil.getCampaignFile(campaign));
+            if (Files.exists(campaignFile)) {
+                Files.delete(campaignFile);
+            }
+            deleteCampaignIndex(campaign);
+        } catch (IOException e) {
+            System.err.println("Warning: Could not delete campaign file: " + e.getMessage());
         }
-        // Scene not attached yet (e.g., during FXML initialization) - create a temporary stage
-        return new Stage(javafx.stage.StageStyle.UTILITY);
+        
     }
     
-    private static void handleJsonRecovery(ComboBox<Campaign> campaignComboBox, String corruptedContent, VBox mainBox) {
-        List<java.nio.file.Path> backups = JsonRecoveryUtil.getAvailableBackups();
-        
-        // Build the recovery alert
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Data File Corrupted");
-        alert.setHeaderText("The data file could not be loaded.");
-        
-        StringBuilder content = new StringBuilder();
-        content.append("The JSON data file appears to be corrupted and could not be automatically repaired.\n\n");
-        
-        if (backups.isEmpty()) {
-            content.append("No backups are available for restoration.\n\n");
-            content.append("You can save the corrupted file for manual inspection, then close the application.");
-            alert.setContentText(content.toString());
+    
+    private static void deleteCampaignIndex(Campaign campaign) {
+        try {
+            Path indexFile = Paths.get(SaveUtil.getCampaignIndexFile());
+            String indexContent = Files.readString(indexFile);
             
-            ButtonType saveCorruptedBtn = new ButtonType("Save Corrupted File", ButtonBar.ButtonData.CANCEL_CLOSE);
-            ButtonType closeBtn = new ButtonType("Close", ButtonBar.ButtonData.CANCEL_CLOSE);
-            alert.getButtonTypes().setAll(saveCorruptedBtn, closeBtn);
+            Type listType = new TypeToken<ArrayList<String>>() {}.getType();
+            List<String> campaignNames = GSON.fromJson(indexContent, listType);
             
-            alert.showAndWait().ifPresent(response -> {
-                if (response == saveCorruptedBtn) {
-                    Stage stage = getRecoveryStage(mainBox);
-                    JsonRecoveryUtil.saveCorruptedFile(corruptedContent, stage);
-                }
-            });
-        } else {
-            content.append("Backups are available. You can restore from a backup or save the corrupted file.\n\n");
-            content.append("Available backups (newest first):\n");
-            
-            for (int i = backups.size() - 1; i >= 0; i--) {
-                content.append("  ").append(backups.get(i).getFileName().toString()).append("\n");
+            if (campaignNames != null) {
+                campaignNames.remove(campaign.getName());
+                
+                Files.writeString(indexFile, GSON.toJson(campaignNames));
             }
-            content.append("\nChoose an action:");
-            alert.setContentText(content.toString());
-            
-            List<ButtonType> buttonTypes = new ArrayList<>();
-            
-            Map<ButtonType, Path> backupButtons = new HashMap<>();
-            
-            int maxShow = Math.min(5, backups.size());
-            for (int i = backups.size() - 1; i >= backups.size() - maxShow; i--) {
-                String btnText = "Restore " + backups.get(i).getFileName().toString();
-                ButtonType btn = new ButtonType(btnText, ButtonBar.ButtonData.OTHER);
-                backupButtons.put(btn, backups.get(i));
-                buttonTypes.add(btn);
-            }
-            
-            ButtonType saveCorruptedBtn = new ButtonType("Save Corrupted File", ButtonBar.ButtonData.CANCEL_CLOSE);
-            buttonTypes.add(saveCorruptedBtn);
-            
-            ButtonType closeBtn = new ButtonType("Close", ButtonBar.ButtonData.CANCEL_CLOSE);
-            buttonTypes.add(closeBtn);
-            
-            alert.getButtonTypes().setAll(buttonTypes);
-            
-            alert.showAndWait().ifPresent(response -> {
-                if (backupButtons.containsKey(response)) {
-                    java.nio.file.Path selectedBackup = backupButtons.get(response);
-                    
-                    Alert saveAlert = new Alert(Alert.AlertType.CONFIRMATION);
-                    saveAlert.setTitle("Save Corrupted File?");
-                    saveAlert.setHeaderText("Would you like to save the corrupted file before restoring?");
-                    saveAlert.setContentText("This allows you to manually inspect and recover any lost data.");
-                    
-                    saveAlert.showAndWait().ifPresent(saveResponse -> {
-                        if (saveResponse == ButtonType.OK) {
-                            Stage stage = getRecoveryStage(mainBox);
-                            JsonRecoveryUtil.saveCorruptedFile(corruptedContent, stage);
-                        }
-                        
-                        boolean success = JsonRecoveryUtil.restoreFromBackup(selectedBackup);
-                        if (success) {
-                            Alert successAlert = new Alert(Alert.AlertType.INFORMATION);
-                            successAlert.setTitle("Restore Successful");
-                            successAlert.setHeaderText("Data restored from backup.");
-                            successAlert.setContentText("Reloading data from the restored file...");
-                            successAlert.showAndWait();
-                            
-                            load(campaignComboBox, mainBox);
-                        } else {
-                            Alert failAlert = new Alert(Alert.AlertType.ERROR);
-                            failAlert.setTitle("Restore Failed");
-                            failAlert.setHeaderText("Failed to restore from backup.");
-                            failAlert.setContentText("The backup file may also be corrupted. Please try another backup or save the corrupted file for manual inspection.");
-                            failAlert.showAndWait();
-                        }
-                    });
-                } else if (response == saveCorruptedBtn) {
-                    Stage stage = getRecoveryStage(mainBox);
-                    JsonRecoveryUtil.saveCorruptedFile(corruptedContent, stage);
-                }
-            });
+        } catch (IOException e) {
+            System.err.println("Warning: Could not update campaign index: " + e.getMessage());
         }
-        
-        loadBackupSettings();
     }
+    
+    
+    
+    // ============================================================================================
+    //                      Recovery and Backup
+    // ============================================================================================
+    
+    
+    
     
     
     public static void saveBackupSettings() {
@@ -472,5 +249,23 @@ public class StorageManager {
         }
     }
     
+    // ============================================================================================
+    //                      LocalDateTimeAdapter
+    // ============================================================================================
+    
+    
+    private static class LocalDateTimeAdapter implements JsonSerializer<LocalDateTime>, JsonDeserializer<LocalDateTime> {
+        
+        @Override
+        public JsonElement serialize(LocalDateTime src, Type typeOfSrc, JsonSerializationContext context) {
+            return new JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+        }
+        
+        @Override
+        public LocalDateTime deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) {
+            return LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME
+            );
+        }
+    }
     
 }

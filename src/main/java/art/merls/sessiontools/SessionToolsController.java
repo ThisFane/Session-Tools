@@ -6,15 +6,14 @@ import art.merls.sessiontools.data.Session;
 import art.merls.sessiontools.data.Tag;
 import art.merls.sessiontools.generators.powers.PowerGeneratorDialog;
 import art.merls.sessiontools.generators.powers.SuperPowerGenerator;
-import art.merls.sessiontools.storage.ResourceLocation;
-import art.merls.sessiontools.storage.SaveUtil;
-import art.merls.sessiontools.storage.StorageManager;
+import art.merls.sessiontools.storage.*;
 import art.merls.sessiontools.ui.StatsDialog;
 import art.merls.sessiontools.ui.TagToggleButton;
 import art.merls.sessiontools.util.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -42,10 +41,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
+import java.util.*;
 import java.util.List;
-import java.util.Map;
-import java.util.ResourceBundle;
 import java.util.function.UnaryOperator;
 
 import static art.merls.sessiontools.storage.StorageManager.*;
@@ -166,9 +163,156 @@ public class SessionToolsController implements Initializable {
     
     @FXML
     public void deleteCampaign(){
-        StorageManager.deleteCampaign(this, getSelectedCampaign(), campaignComboBox);
+        var selectedCampaign = getSelectedCampaign();
+        
+        if (selectedCampaign == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("No Campaign Selected");
+            alert.setHeaderText("Please select a campaign first.");
+            alert.setContentText("No campaign is currently selected to delete.");
+            alert.getDialogPane().getStylesheets().add(SessionToolsController.class.getResource(ResourceLocation.getStyleSheet()).toExternalForm());
+            alert.showAndWait();
+            return;
+        }
+        
+        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmAlert.setTitle("Delete Campaign");
+        confirmAlert.setHeaderText("Are you sure you want to delete \"" + selectedCampaign.getName() + "\"?");
+        confirmAlert.setContentText("This will permanently delete the campaign \"" + selectedCampaign.getName() + "\" and all of its sessions and notes. This action cannot be undone.");
+        confirmAlert.getDialogPane().getStylesheets().add(SessionToolsController.class.getResource(ResourceLocation.getStyleSheet()).toExternalForm());
+        
+        
+        confirmAlert.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                StorageManager.deleteCampaign(selectedCampaign);
+            
+            
+            campaignComboBox.getItems().remove(selectedCampaign);
+            clearSessionSelection();
+            if (!campaignComboBox.getItems().isEmpty()) {
+                campaignComboBox.getSelectionModel().selectFirst();
+            }
+            reloadData();
+            }
+        });
+        
     }
     
+    /**
+     * Safely gets the current stage, creating a new invisible stage if the scene is not yet attached.
+     * This is needed during initialization when mainBox.getScene() returns null.
+     */
+    private Stage getRecoveryStage(VBox mainBox) {
+        Scene scene = mainBox.getScene();
+        if (scene != null && scene.getWindow() != null) {
+            return (Stage) scene.getWindow();
+        }
+        // Scene not attached yet (e.g., during FXML initialization) - create a temporary stage
+        return new Stage(javafx.stage.StageStyle.UTILITY);
+    }
+    
+    private void handleJsonRecovery(String corruptedContent) {
+        List<java.nio.file.Path> backups = JsonRecoveryUtil.getAvailableBackups();
+        
+        // Build the recovery alert
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Data File Corrupted");
+        alert.setHeaderText("The data file could not be loaded.");
+        
+        StringBuilder content = new StringBuilder();
+        content.append("The JSON data file appears to be corrupted and could not be automatically repaired.\n\n");
+        
+        if (backups.isEmpty()) {
+            content.append("No backups are available for restoration.\n\n");
+            content.append("You can save the corrupted file for manual inspection, then close the application.");
+            alert.setContentText(content.toString());
+            
+            ButtonType saveCorruptedBtn = new ButtonType("Save Corrupted File", ButtonBar.ButtonData.CANCEL_CLOSE);
+            ButtonType closeBtn = new ButtonType("Close", ButtonBar.ButtonData.CANCEL_CLOSE);
+            alert.getButtonTypes().setAll(saveCorruptedBtn, closeBtn);
+            
+            alert.showAndWait().ifPresent(response -> {
+                if (response == saveCorruptedBtn) {
+                    Stage stage = getRecoveryStage(mainBox);
+                    JsonRecoveryUtil.saveCorruptedFile(corruptedContent, stage);
+                }
+            });
+        } else {
+            content.append("Backups are available. You can restore from a backup or save the corrupted file.\n\n");
+            content.append("Available backups (newest first):\n");
+            
+            for (int i = backups.size() - 1; i >= 0; i--) {
+                content.append("  ").append(backups.get(i).getFileName().toString()).append("\n");
+            }
+            content.append("\nChoose an action:");
+            alert.setContentText(content.toString());
+            
+            List<ButtonType> buttonTypes = new ArrayList<>();
+            
+            Map<ButtonType, Path> backupButtons = new HashMap<>();
+            
+            int maxShow = Math.min(5, backups.size());
+            for (int i = backups.size() - 1; i >= backups.size() - maxShow; i--) {
+                String btnText = "Restore " + backups.get(i).getFileName().toString();
+                ButtonType btn = new ButtonType(btnText, ButtonBar.ButtonData.OTHER);
+                backupButtons.put(btn, backups.get(i));
+                buttonTypes.add(btn);
+            }
+            
+            ButtonType saveCorruptedBtn = new ButtonType("Save Corrupted File", ButtonBar.ButtonData.CANCEL_CLOSE);
+            buttonTypes.add(saveCorruptedBtn);
+            
+            ButtonType closeBtn = new ButtonType("Close", ButtonBar.ButtonData.CANCEL_CLOSE);
+            buttonTypes.add(closeBtn);
+            
+            alert.getButtonTypes().setAll(buttonTypes);
+            
+            alert.showAndWait().ifPresent(response -> {
+                if (backupButtons.containsKey(response)) {
+                    java.nio.file.Path selectedBackup = backupButtons.get(response);
+                    
+                    Alert saveAlert = new Alert(Alert.AlertType.CONFIRMATION);
+                    saveAlert.setTitle("Save Corrupted File?");
+                    saveAlert.setHeaderText("Would you like to save the corrupted file before restoring?");
+                    saveAlert.setContentText("This allows you to manually inspect and recover any lost data.");
+                    
+                    saveAlert.showAndWait().ifPresent(saveResponse -> {
+                        if (saveResponse == ButtonType.OK) {
+                            Stage stage = getRecoveryStage(mainBox);
+                            JsonRecoveryUtil.saveCorruptedFile(corruptedContent, stage);
+                        }
+                        
+                        boolean success = JsonRecoveryUtil.restoreFromBackup(selectedBackup);
+                        if (success) {
+                            Alert successAlert = new Alert(Alert.AlertType.INFORMATION);
+                            successAlert.setTitle("Restore Successful");
+                            successAlert.setHeaderText("Data restored from backup.");
+                            successAlert.setContentText("Reloading data from the restored file...");
+                            successAlert.showAndWait();
+                            
+                            try {
+                                campaignComboBox.getItems().setAll(StorageManager.load());
+                            } catch (CorruptedSaveException e) {
+                                handleJsonRecovery(e.getContent());
+                            }
+                            
+                        } else {
+                            Alert failAlert = new Alert(Alert.AlertType.ERROR);
+                            failAlert.setTitle("Restore Failed");
+                            failAlert.setHeaderText("Failed to restore from backup.");
+                            failAlert.setContentText("The backup file may also be corrupted. Please try another backup or save the corrupted file for manual inspection.");
+                            failAlert.showAndWait();
+                        }
+                    });
+                } else if (response == saveCorruptedBtn) {
+                    Stage stage = getRecoveryStage(mainBox);
+                    JsonRecoveryUtil.saveCorruptedFile(corruptedContent, stage);
+                }
+            });
+        }
+        
+        loadBackupSettings();
+    }
     
     @FXML
     private void onEditCampaign(){
@@ -260,7 +404,7 @@ public class SessionToolsController implements Initializable {
         loadNotes();
         reloadTeamPool();
         updateTeamPoolVisibility();
-        save(campaignComboBox);
+        save(campaignComboBox.getItems());
     }
     
     private void loadWindowLabel() {
@@ -319,6 +463,7 @@ public class SessionToolsController implements Initializable {
     
     @FXML
     public void removeTeam() {
+        if (getSelectedSession() == null) return;
         var updatedSession = getSelectedSession();
         updatedSession.reduceTeamPool();
         reloadData();
@@ -326,6 +471,7 @@ public class SessionToolsController implements Initializable {
     
     @FXML
     public void addTeam() {
+        if (getSelectedSession() == null) return;
         var updatedSession = getSelectedSession();
         updatedSession.increaseTeamPool();
         reloadData();
@@ -340,7 +486,11 @@ public class SessionToolsController implements Initializable {
             tabs.setTabMaxWidth(width);
         });
         
-        load(campaignComboBox, mainBox);
+        try {
+            campaignComboBox.getItems().setAll(StorageManager.load());
+        } catch (CorruptedSaveException e) {
+            handleJsonRecovery(e.getContent());
+        }
         
         Platform.runLater(() -> {
             tabs.lookupAll(".tab-header-area").forEach(node -> {
@@ -520,7 +670,7 @@ public class SessionToolsController implements Initializable {
         if (campaign == null) return;
         campaignComboBox.getItems().add(campaign);
         campaignComboBox.getSelectionModel().select(campaign);
-        save(campaignComboBox);
+        save(campaignComboBox.getItems());
     }
     
     
