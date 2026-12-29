@@ -1,3 +1,4 @@
+
 name: Build and Release
 
 on:
@@ -10,6 +11,7 @@ permissions:
 
 env:
   APP_NAME: "Session Tools"
+  APP_ID: "sessiontools"
   MODULE_NAME: "art.merls.sessiontools"
   MAIN_CLASS: "art.merls.sessiontools.SessionToolsLauncher"
   APPIMAGETOOL_VERSION: "1.9.1"
@@ -19,25 +21,33 @@ jobs:
   version:
     name: Derive package version
     runs-on: ubuntu-latest
+
     outputs:
       package: ${{ steps.v.outputs.package }}
+
     steps:
       # MSI needs a numeric version that increases with each release.
-      # v1.0.0-beta.1 -> 1.0.1, v1.0.0 -> 1.0.99, v1.0.1-beta.1 -> 1.0.101
+      # v1.0.0-beta.3 -> 1.0.3
+      # v1.0.0        -> 1.0.99
+      # v1.0.1-beta.1 -> 1.0.101
       - id: v
         shell: bash
         run: |
           re='^v([0-9]+)\.([0-9]+)\.([0-9]+)(-beta\.([0-9]+))?$'
+
           if [[ ! "$GITHUB_REF_NAME" =~ $re ]]; then
             echo "::error::Tag must look like v1.2.3 or v1.2.3-beta.4"
             exit 1
           fi
+
           major=$((10#${BASH_REMATCH[1]}))
           minor=$((10#${BASH_REMATCH[2]}))
           patch=$((10#${BASH_REMATCH[3]}))
           beta=${BASH_REMATCH[5]}
+
           if [[ -n "$beta" ]]; then
             n=$((10#$beta))
+
             if (( n < 1 || n > 98 )); then
               echo "::error::Beta number must be 1-98"
               exit 1
@@ -45,16 +55,19 @@ jobs:
           else
             n=99
           fi
+
           if (( major < 1 || major > 255 || minor > 255 || patch > 654 )); then
             echo "::error::Version out of range for MSI"
             exit 1
           fi
+
           echo "package=$major.$minor.$((patch * 100 + n))" >> "$GITHUB_OUTPUT"
 
   build-linux:
     name: Build Linux AppImage
     needs: version
     runs-on: ubuntu-latest
+
     env:
       VERSION: ${{ needs.version.outputs.package }}
 
@@ -73,6 +86,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$HOME/.m2"
+
           cat > "$HOME/.m2/settings.xml" <<'EOF'
           <settings>
             <mirrors>
@@ -101,7 +115,7 @@ jobs:
         run: |
           jpackage \
             --type app-image \
-            --name "$APP_NAME" \
+            --name "$APP_ID" \
             --app-version "$VERSION" \
             --runtime-image target/app \
             --module "$MODULE_NAME/$MAIN_CLASS" \
@@ -112,46 +126,55 @@ jobs:
             --icon src/main/resources/art/merls/sessiontools/icon.png \
             --dest target
 
+      - name: Verify application image
+        run: |
+          test -d "target/$APP_ID"
+          test -x "target/$APP_ID/bin/$APP_ID"
+
       - name: Create AppImage
         run: |
-          mkdir -p target/sessiontools.AppDir/usr
-          cp -a target/sessiontools/. target/sessiontools.AppDir/usr/
+          mkdir -p "target/$APP_ID.AppDir/usr"
 
-          cat > target/sessiontools.AppDir/AppRun <<'EOF'
+          cp -a "target/$APP_ID/." "target/$APP_ID.AppDir/usr/"
+
+          cat > "target/$APP_ID.AppDir/AppRun" <<'EOF'
           #!/bin/sh
           HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
           exec "$HERE/usr/bin/sessiontools" "$@"
           EOF
-          chmod +x target/sessiontools.AppDir/AppRun
 
-          cat > target/sessiontools.AppDir/sessiontools.desktop <<'EOF'
+          chmod +x "target/$APP_ID.AppDir/AppRun"
+
+          cat > "target/$APP_ID.AppDir/$APP_ID.desktop" <<'EOF'
           [Desktop Entry]
           Type=Application
-          Name=sessiontools
-          Exec=sessiontools
+          Name=Session Tools
+          Exec=AppRun
           Icon=sessiontools
           Categories=Utility;
           Terminal=false
           EOF
 
           cp src/main/resources/art/merls/sessiontools/icon.png \
-            target/sessiontools.AppDir/sessiontools.png
+            "target/$APP_ID.AppDir/sessiontools.png"
 
           wget -q \
             "https://github.com/AppImage/appimagetool/releases/download/$APPIMAGETOOL_VERSION/appimagetool-x86_64.AppImage" \
             -O target/appimagetool
+
           echo "$APPIMAGETOOL_SHA256  target/appimagetool" | sha256sum -c -
+
           chmod +x target/appimagetool
 
           ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
             target/appimagetool \
-            target/sessiontools.AppDir \
-            target/sessiontools-x86_64.AppImage
+            "target/$APP_ID.AppDir" \
+            "target/$APP_ID-x86_64.AppImage"
 
       - name: Generate SHA256 checksum
         run: |
           cd target
-          sha256sum sessiontools-x86_64.AppImage > SHA256SUMS-linux
+          sha256sum "$APP_ID-x86_64.AppImage" > SHA256SUMS-linux
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v7
@@ -166,6 +189,7 @@ jobs:
     name: Build Windows MSI
     needs: version
     runs-on: windows-latest
+
     env:
       VERSION: ${{ needs.version.outputs.package }}
 
@@ -184,6 +208,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$HOME/.m2"
+
           cat > "$HOME/.m2/settings.xml" <<'EOF'
           <settings>
             <mirrors>
@@ -207,7 +232,9 @@ jobs:
         shell: pwsh
         run: |
           foreach ($path in "target\app\bin\java.exe", "target\app\release") {
-            if (-not (Test-Path $path)) { throw "$path does not exist" }
+            if (-not (Test-Path $path)) {
+              throw "$path does not exist"
+            }
           }
 
       - name: Build MSI
@@ -231,14 +258,27 @@ jobs:
             "--win-upgrade-uuid", "8f3c2a1e-5b7d-4c9a-9e21-6d4f0b7a3c58",
             "--dest", "target"
           )
+
           jpackage @jpackageArgs
 
       - name: Generate SHA256 checksum
         shell: pwsh
         run: |
-          $msi = Get-Item "target\$env:APP_NAME-$env:VERSION.msi"
-          $hash = (Get-FileHash $msi.FullName -Algorithm SHA256).Hash.ToLower()
-          "$hash  $($msi.Name)`n" |
+          $msiFiles = @(Get-ChildItem -Path "target" -Filter "*.msi" -File)
+
+          if ($msiFiles.Count -ne 1) {
+            throw "Expected exactly one MSI in target, found $($msiFiles.Count)."
+          }
+
+          $msi = $msiFiles[0]
+          $releaseFileName = "sessiontools-$($env:VERSION).msi"
+          $releasePath = Join-Path "target" $releaseFileName
+
+          Move-Item -LiteralPath $msi.FullName -Destination $releasePath
+
+          $hash = (Get-FileHash -LiteralPath $releasePath -Algorithm SHA256).Hash.ToLowerInvariant()
+
+          "$hash  $releaseFileName" |
             Set-Content -NoNewline "target\SHA256SUMS-windows"
 
       - name: Upload Windows artifacts
@@ -255,7 +295,9 @@ jobs:
     needs:
       - build-linux
       - build-windows
+
     runs-on: ubuntu-latest
+
     permissions:
       contents: write
 
