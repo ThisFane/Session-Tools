@@ -34,8 +34,11 @@ public class PowerGeneratorDialog {
     
     
     static {
-        DIALOG_POP_UP.setWidth(350);
-        DIALOG_POP_UP.setHeight(250);
+        setDialogSize();
+        
+        setSpacingAndPadding();
+        
+        DIALOG_POP_UP.setTitle("Random Power Gen");
         
         
         DIALOG_POP_UP.setScene(DIALOG_SCENE);
@@ -43,25 +46,38 @@ public class PowerGeneratorDialog {
 
         
         SceneSetupUtil.setAppIcon(DIALOG_POP_UP);
-        DIALOG_POP_UP.setTitle("Random Power Gen");
         
-        ROOT.setAlignment(Pos.CENTER);
-        ROOT.setPadding(new Insets(20, 20, 20, 20));
-        ROOT.setSpacing(10);
+        setAlignment();
+        
+        disableEditability();
         
         
-        POWER_DIALOG_TITLE.setTextAlignment(TextAlignment.CENTER);
-        POWER_DIALOG_TITLE.setStyle("-fx-font-weight: bold; -fx-font-size: 22px;");
-        POWER_TITLE_TEXT.setEditable(false);
-        POWER_TITLE_TEXT.setAlignment(Pos.CENTER);
-        POWER_TITLE_DESCRIPTION.setEditable(false);
-        POWER_TITLE_DESCRIPTION.setAlignment(Pos.CENTER);
-        POWER_TITLE_URL.setAlignment(Pos.CENTER);
-        POWER_TITLE_URL.setStyle("-fx-background-radius: 0; -fx-border-radius: 0; -fx-border-color: #555; -fx-text-fill: white; -fx-padding: 5 8 5 8;");
-        POWER_TITLE_URL.setMaxWidth(Double.MAX_VALUE);
         ANDOM_POWER_BUTTON.setOnAction(PowerGeneratorDialog::onClickRandomPowerButten);
         
-        
+    }
+    
+    private static void disableEditability() {
+        POWER_TITLE_TEXT.setEditable(false);
+        POWER_TITLE_DESCRIPTION.setEditable(false);
+    }
+    
+    private static void setAlignment() {
+        ROOT.setAlignment(Pos.CENTER);
+        POWER_TITLE_TEXT.setAlignment(Pos.CENTER);
+        POWER_TITLE_DESCRIPTION.setAlignment(Pos.CENTER);
+        POWER_DIALOG_TITLE.setTextAlignment(TextAlignment.CENTER);
+        POWER_TITLE_URL.setAlignment(Pos.CENTER);
+    }
+    
+    private static void setSpacingAndPadding() {
+        ROOT.setPadding(new Insets(20, 20, 20, 20));
+        ROOT.setSpacing(10);
+        POWER_TITLE_URL.setMaxWidth(Double.MAX_VALUE);
+    }
+    
+    private static void setDialogSize() {
+        DIALOG_POP_UP.setWidth(350);
+        DIALOG_POP_UP.setHeight(250);
     }
     
     public static void openPowerGeneratorDialog(@NotNull SessionToolsController parentController, @NotNull Parent parentNode){
@@ -69,7 +85,7 @@ public class PowerGeneratorDialog {
         if (DIALOG_POP_UP.getOwner() == null) {
             DIALOG_POP_UP.initOwner(parentNode.getScene().getWindow());
             
-            setStylesheet(parentController);
+            setStyles(parentController);
             
             ROOT.getChildren().addAll(POWER_DIALOG_TITLE, POWER_TITLE_TEXT, POWER_TITLE_DESCRIPTION, POWER_TITLE_URL, ANDOM_POWER_BUTTON);
             
@@ -82,12 +98,14 @@ public class PowerGeneratorDialog {
 
     }
     
-    private static void setStylesheet(@NotNull SessionToolsController parentController) {
+    private static void setStyles(@NotNull SessionToolsController parentController) {
         URL resource = parentController.getClass().getResource(ResourceLocation.getStyleSheet());
         
         assert resource != null;
         
         DIALOG_SCENE.getStylesheets().add(resource.toExternalForm());
+        POWER_TITLE_URL.setStyle("-fx-background-radius: 0; -fx-border-radius: 0; -fx-border-color: #555; -fx-text-fill: white; -fx-padding: 5 8 5 8;");
+        POWER_DIALOG_TITLE.setStyle("-fx-font-weight: bold; -fx-font-size: 22px;");
     }
     
     
