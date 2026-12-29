@@ -18,11 +18,18 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 27
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "27"
           cache: maven
+
+      - name: Check Java and Maven
+        run: |
+          java --version
+          javac --version
+          jpackage --version
+          mvn --version
 
       - name: Download appimagetool
         run: |
@@ -39,18 +46,27 @@ jobs:
           VERSION=$(sed -n 's/.*<version>\(.*\)<\/version>.*/\1/p' pom.xml | head -n 1)
 
           if [ -z "$VERSION" ]; then
-            echo "Could not determine Maven version"
+            echo "ERROR: Could not determine Maven version"
+            exit 1
+          fi
+
+          PACKAGE_VERSION="${VERSION%%-*}"
+
+          if [[ ! "$PACKAGE_VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "ERROR: '$PACKAGE_VERSION' is not a valid jpackage version"
+            echo "Use a version such as 1.0 or 1.0.1 in pom.xml"
             exit 1
           fi
 
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "package_version=$PACKAGE_VERSION" >> "$GITHUB_OUTPUT"
+
           echo "Project version: $VERSION"
+          echo "Package version: $PACKAGE_VERSION"
 
       - name: Build JavaFX runtime
         run: |
-          chmod +x mvnw
-
-          ./mvnw clean javafx:jlink \
+          mvn clean javafx:jlink \
             -Djavafx.enablePreview=true \
             -Djavafx.suppressPreviewWarning=true
 
@@ -103,13 +119,14 @@ jobs:
           fi
 
           MODULE_NAME="${MODULE_SPEC%%/*}"
+          MAIN_CLASS="${MODULE_SPEC#*/}"
 
           echo "Module: $MODULE_NAME"
-          echo "Main class: ${MODULE_SPEC#*/}"
+          echo "Main class: $MAIN_CLASS"
           echo "Launcher: $MODULE_SPEC"
 
           echo "module=$MODULE_NAME" >> "$GITHUB_OUTPUT"
-          echo "main_class=${MODULE_SPEC#*/}" >> "$GITHUB_OUTPUT"
+          echo "main_class=$MAIN_CLASS" >> "$GITHUB_OUTPUT"
 
       - name: Check module in runtime image
         run: |
@@ -129,7 +146,7 @@ jobs:
           jpackage \
             --type app-image \
             --name SessionTool \
-            --app-version "${{ steps.version.outputs.version }}" \
+            --app-version "${{ steps.version.outputs.package_version }}" \
             --runtime-image target/app \
             --module "${{ steps.launcher.outputs.module }}/${{ steps.launcher.outputs.main_class }}" \
             --java-options "-Djavafx.enablePreview=true" \
@@ -174,16 +191,18 @@ jobs:
 
           ICON="src/main/resources/art/merls/sessiontoolmaven/icon.png"
 
-          if [ -f "$ICON" ]; then
-            mkdir -p "$APP_DIR/usr/share/icons/hicolor/512x512/apps"
-
-            cp "$ICON" \
-              "$APP_DIR/usr/share/icons/hicolor/512x512/apps/SessionTool.png"
-
-            cp "$ICON" "$APP_DIR/SessionTool.png"
-          else
-            echo "WARNING: icon.png not found"
+          if [ ! -f "$ICON" ]; then
+            echo "ERROR: icon.png not found:"
+            echo "$ICON"
+            exit 1
           fi
+
+          mkdir -p "$APP_DIR/usr/share/icons/hicolor/512x512/apps"
+
+          cp "$ICON" \
+            "$APP_DIR/usr/share/icons/hicolor/512x512/apps/SessionTool.png"
+
+          cp "$ICON" "$APP_DIR/SessionTool.png"
 
       - name: Build AppImage
         run: |
@@ -226,18 +245,19 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 27
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "27"
           cache: maven
 
-      - name: Check Java tools
+      - name: Check Java and Maven
         shell: pwsh
         run: |
           java --version
           javac --version
           jpackage --version
+          mvn --version
 
       - name: Read project version
         id: version
@@ -279,7 +299,6 @@ jobs:
         run: |
           $requiredFiles = @(
               "pom.xml",
-              "mvnw.cmd",
               "src/main/resources/art/merls/sessiontoolmaven/icon.ico"
           )
 
@@ -296,7 +315,7 @@ jobs:
       - name: Build JavaFX runtime
         shell: pwsh
         run: |
-          .\mvnw.cmd clean javafx:jlink `
+          mvn clean javafx:jlink `
             "-Djavafx.enablePreview=true" `
             "-Djavafx.suppressPreviewWarning=true"
 
@@ -367,12 +386,14 @@ jobs:
           }
 
           $moduleName = $moduleSpec.Split('/')[0]
+          $mainClass = $moduleSpec.Substring($moduleSpec.IndexOf('/') + 1)
 
           Write-Host "Module: $moduleName"
+          Write-Host "Main class: $mainClass"
           Write-Host "Launcher: $moduleSpec"
 
           "module=$moduleName" >> $env:GITHUB_OUTPUT
-          "main_class=$($moduleSpec.Split('/')[1])" >> $env:GITHUB_OUTPUT
+          "main_class=$mainClass" >> $env:GITHUB_OUTPUT
 
       - name: Check module in runtime image
         shell: pwsh
@@ -468,7 +489,9 @@ jobs:
     needs:
       - build-linux
       - build-windows
+
     if: startsWith(github.ref, 'refs/tags/v')
+
     runs-on: ubuntu-24.04
 
     steps:
