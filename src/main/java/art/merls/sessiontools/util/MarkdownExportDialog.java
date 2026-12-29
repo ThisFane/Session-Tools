@@ -3,6 +3,7 @@ package art.merls.sessiontools.util;
 import art.merls.sessiontools.data.Campaign;
 import art.merls.sessiontools.data.Note;
 import art.merls.sessiontools.data.Session;
+import art.merls.sessiontools.storage.ResourceLocation;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;

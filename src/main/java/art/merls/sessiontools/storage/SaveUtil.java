@@ -1,10 +1,11 @@
-package art.merls.sessiontools.util;
+package art.merls.sessiontools.storage;
 
 import art.merls.sessiontools.data.Campaign;
 import org.apache.commons.lang3.SystemUtils;
 
 import java.nio.file.Paths;
 
+//TODO: add custom save location with SAVE_FILE_LOCATION_USER
 public class SaveUtil {
     
     /**

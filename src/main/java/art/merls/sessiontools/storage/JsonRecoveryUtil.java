@@ -1,4 +1,4 @@
-package art.merls.sessiontools.util;
+package art.merls.sessiontools.storage;
 
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;

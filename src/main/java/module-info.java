@@ -22,5 +22,7 @@ module art.merls.sessiontools {
     opens art.merls.sessiontools.ui to com.google.gson, javafx.fxml;
     exports art.merls.sessiontools.generators.powers;
     opens art.merls.sessiontools.generators.powers to com.google.gson, javafx.fxml;
+    exports art.merls.sessiontools.storage;
+    opens art.merls.sessiontools.storage to com.google.gson, javafx.fxml;
 }
 

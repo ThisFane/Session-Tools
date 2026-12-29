@@ -1,4 +1,4 @@
-package art.merls.sessiontools.util;
+package art.merls.sessiontools.storage;
 
 public class ResourceLocation {
     //Media

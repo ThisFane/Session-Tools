@@ -2,7 +2,7 @@ package art.merls.sessiontools.ui;
 
 import art.merls.sessiontools.SessionToolsController;
 import art.merls.sessiontools.data.Campaign;
-import art.merls.sessiontools.util.ResourceLocation;
+import art.merls.sessiontools.storage.ResourceLocation;
 import art.merls.sessiontools.util.SceneSetupUtil;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;

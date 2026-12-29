@@ -1,8 +1,8 @@
 package art.merls.sessiontools;
 
 
-import art.merls.sessiontools.util.ResourceLocation;
-import art.merls.sessiontools.util.SaveUtil;
+import art.merls.sessiontools.storage.ResourceLocation;
+import art.merls.sessiontools.storage.SaveUtil;
 import art.merls.sessiontools.util.SceneSetupUtil;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;

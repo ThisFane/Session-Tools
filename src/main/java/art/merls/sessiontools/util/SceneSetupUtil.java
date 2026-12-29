@@ -1,5 +1,6 @@
 package art.merls.sessiontools.util;
 
+import art.merls.sessiontools.storage.ResourceLocation;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
 

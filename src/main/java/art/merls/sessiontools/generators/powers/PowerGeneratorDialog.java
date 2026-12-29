@@ -1,7 +1,7 @@
 package art.merls.sessiontools.generators.powers;
 
 import art.merls.sessiontools.SessionToolsController;
-import art.merls.sessiontools.util.ResourceLocation;
+import art.merls.sessiontools.storage.ResourceLocation;
 import art.merls.sessiontools.util.SceneSetupUtil;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;

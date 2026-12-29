@@ -3,6 +3,7 @@ package art.merls.sessiontools.util;
 import art.merls.sessiontools.SessionToolsController;
 import art.merls.sessiontools.data.Campaign;
 import art.merls.sessiontools.data.Session;
+import art.merls.sessiontools.storage.ResourceLocation;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
