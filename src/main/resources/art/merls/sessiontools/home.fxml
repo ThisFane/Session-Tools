@@ -144,11 +144,8 @@
             <TextField fx:id="noteInputField" minHeight="-Infinity" onAction="#createNote" prefHeight="38.0" prefWidth="523.0" promptText="note content" HBox.hgrow="ALWAYS">
                <font>
                   <Font size="12.0" />
-               </font></TextField>
-            <Button fx:id="emojiButton" minWidth="40.0" mnemonicParsing="false" onAction="#showEmojiPicker" prefHeight="38.0" prefWidth="40.0" text="😊">
-               <HBox.margin>
-                  <Insets left="5.0" />
-               </HBox.margin></Button>
+               </font>
+            </TextField>
             <Button fx:id="createNoteButton" minWidth="60.0" mnemonicParsing="false" onAction="#createNote" prefHeight="38.0" prefWidth="52.0" text="Add" textOverrun="CLIP">
                <HBox.margin>
                   <Insets left="5.0" />

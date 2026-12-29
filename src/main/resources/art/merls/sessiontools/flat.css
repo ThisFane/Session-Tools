@@ -342,3 +342,52 @@
      -fx-background-color: transparent;
      -fx-alignment: center;
 }
+
+
+/* =========================
+   Accordion
+   ========================= */
+
+.accordion {
+    -fx-background-color: transparent;
+}
+
+.accordion .titled-pane {
+    -fx-background-color: #2b2b2b;
+    -fx-background-radius: 0;
+    -fx-border-color: #555;
+    -fx-border-radius: 0;
+}
+
+.accordion .titled-pane > .title {
+    -fx-background-color: #2b2b2b;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-border-color: #555;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.accordion .titled-pane > .title:hover {
+    -fx-background-color: #3a3a3a;
+}
+
+.accordion .titled-pane:expanded > .title {
+    -fx-background-color: #7b3fe4;
+    -fx-border-color: #7b3fe4;
+    -fx-text-fill: white;
+}
+
+.accordion .titled-pane > .content {
+    -fx-background-color: #2b2b2b;
+    -fx-border-color: #555;
+    -fx-background-radius: 0;
+}
+
+.accordion .titled-pane > .title > .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.accordion .titled-pane > .title > .arrow-button > .arrow {
+    -fx-background-color: white;
+}

@@ -173,21 +173,18 @@ public class NoteBox<T extends Pane> {
     
     
     
-    
-    
     private void editNoteWindow(T parent) {
         Stage stage = new Stage();
         var layout= setUpEditWindowLayout(stage);
         Scene scene = new Scene(layout);
         stage.setWidth(600);
-        stage.setHeight(400);
+        stage.setHeight(450);
         stage.setTitle("Edit Note");
         scene.getStylesheets().add(getClass().getResource("/art/merls/sessiontools/flat.css").toExternalForm());
         stage.initOwner(parent.getScene().getWindow());
         SceneSetupUtil.setAppIcon(stage);
         stage.setScene(scene);
         stage.show();
-        
     }
     
     private VBox setUpEditWindowLayout(Stage stage) {
@@ -201,7 +198,6 @@ public class NoteBox<T extends Pane> {
         tagBox.setHgap(10);
         tagBox.setVgap(10);
         
-        
         borderPane.setBottom(tagBox);
         
         var label = new Label("Edit Note Content:");
@@ -209,6 +205,14 @@ public class NoteBox<T extends Pane> {
         textArea = new TextArea(noteContent.substring(0 , 500 - maxTextLength));
         textArea.setWrapText(true);
         symbolCount = new Label("0/500");
+        
+        symbolCount.setPadding(new Insets(0, 10, 10, 0));
+        symbolCount.setMouseTransparent(true);
+        
+        var textBoxAndSymbolCount = new StackPane(textArea, symbolCount);
+        textBoxAndSymbolCount.setAlignment(Pos.BOTTOM_RIGHT);
+        
+        
         
         
         Button saveButton = new Button("Save Changes");
@@ -219,9 +223,18 @@ public class NoteBox<T extends Pane> {
             stage.close();
         });
         
+        
+        
         addTagsToElement(tagBox);
         
-        root.getChildren().addAll(label, textArea, symbolCount, tagBox, saveButton);
+        TitledPane tagPane = new TitledPane("Tags", tagBox);
+        
+        Accordion tagAccordion = new Accordion();
+        tagAccordion.getPanes().add(tagPane);
+        tagAccordion.setPadding(new Insets(5,0,10,0));
+        
+        
+        root.getChildren().addAll(label, textBoxAndSymbolCount, tagAccordion, saveButton);
         
         textArea.textProperty().addListener((_, _, _) -> onContentChanged());
         
