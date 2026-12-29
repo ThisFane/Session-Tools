@@ -1,9 +1,3 @@
-<!--
-<p align="center">
-  <img src="docs/screenshot.png" alt="Session Tool screenshot" width="900">
-</p>
--->
-
 # Session Tools
 
 ### Your campaigns, your chaos, beautifully organized.
@@ -13,6 +7,11 @@ Session Tools is a desktop app for game masters who have enough lore, NPCs, plot
 The project is currently **focused on Masks: A New Generation**, with features and workflows designed around running Masks campaigns. The goal is to grow Session Tool into a more general tabletop campaign tool, with support for additional systems and games in the future.
 
 Organize your **campaigns**, **sessions**, **notes**, and **tags** in one place, so you can spend less time digging through files and more time making questionable decisions for your players.
+
+<p align="center">
+  <img src="./Session_Tools.png" alt="Session Tool screenshot" width="900">
+</p>
+
 
 ## Features
 
