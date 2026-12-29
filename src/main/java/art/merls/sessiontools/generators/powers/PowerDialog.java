@@ -72,17 +72,24 @@ public class PowerDialog {
     }
     
     
-    private static void onClickRandomPowerButten(@NotNull TextField titleField, @NotNull TextField DescriptionField, Hyperlink urlField){
+    private static void onClickRandomPowerButten(@NotNull TextField titleField, @NotNull TextField DescriptionField, Hyperlink urlField) {
         var powerGenerator = SuperPowerGenerator.getInstance();
         var power = powerGenerator.getRandomPower();
+        
         titleField.setText(power.getTitle());
         DescriptionField.setText(power.getDescription());
-        
         urlField.setText(power.getUrl());
         
         urlField.setOnAction(_ -> {
             try {
-                java.awt.Desktop.getDesktop().browse(new java.net.URI(power.getUrl()));
+                var url = power.getUrl();
+                var desktop = java.awt.Desktop.getDesktop();
+                
+                if (desktop.isSupported(java.awt.Desktop.Action.BROWSE)) {
+                    desktop.browse(new java.net.URI(url));
+                } else {
+                    new ProcessBuilder("xdg-open", url).start();
+                }
             } catch (Exception ex) {
                 ex.printStackTrace();
             }
