@@ -5,9 +5,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>art.merls</groupId>
-    <artifactId>SessionToolMaven</artifactId>
+    <artifactId>SessionTools</artifactId>
     <version>1.0.0-beta.1</version>
-    <name>SessionToolMaven</name>
+    <name>SessionTools</name>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

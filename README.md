@@ -99,7 +99,7 @@ Your campaign stays yours.
 
 ## Getting Started
 
-Session Tool requires **Java 25**.
+Session Tool requires **Java 27**.
 
 From the project directory, run:
 
