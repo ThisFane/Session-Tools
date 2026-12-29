@@ -15,6 +15,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import org.apache.commons.lang3.SystemUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URL;
@@ -83,12 +84,15 @@ public class PowerDialog {
         urlField.setOnAction(_ -> {
             try {
                 var url = power.getUrl();
-                var desktop = java.awt.Desktop.getDesktop();
                 
-                if (desktop.isSupported(java.awt.Desktop.Action.BROWSE)) {
-                    desktop.browse(new java.net.URI(url));
-                } else {
+                if (SystemUtils.IS_OS_LINUX) {
                     new ProcessBuilder("xdg-open", url).start();
+                } else {
+                    var desktop = java.awt.Desktop.getDesktop();
+                    
+                    if (desktop.isSupported(java.awt.Desktop.Action.BROWSE)) {
+                        desktop.browse(new java.net.URI(url));
+                    }
                 }
             } catch (Exception ex) {
                 ex.printStackTrace();
