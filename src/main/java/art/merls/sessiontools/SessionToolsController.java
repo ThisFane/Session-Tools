@@ -6,7 +6,6 @@ import art.merls.sessiontools.data.Session;
 import art.merls.sessiontools.data.Tag;
 import art.merls.sessiontools.generators.powers.PowerGeneratorDialog;
 import art.merls.sessiontools.generators.powers.SuperPowerGenerator;
-import art.merls.sessiontools.ui.EmojiPicker;
 import art.merls.sessiontools.ui.StatsDialog;
 import art.merls.sessiontools.ui.TagToggleButton;
 import art.merls.sessiontools.util.*;
@@ -100,13 +99,6 @@ public class SessionToolsController implements Initializable {
         System.exit(0);
     }
     
-    @FXML
-    private void showEmojiPicker() {
-        EmojiPicker picker = new EmojiPicker(noteInputField);
-        double x = emojiButton.localToScene(0, 0).getX() + emojiButton.getScene().getX();
-        double y = emojiButton.localToScene(0, emojiButton.getHeight()).getY() + emojiButton.getScene().getY() + 5;
-        picker.show(x, y);
-    }
     
     public List<Tag> getSelectedTagsFilter(){
         List<Tag> tags = new ArrayList<>();
