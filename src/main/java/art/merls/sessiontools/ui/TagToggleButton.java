@@ -11,11 +11,11 @@ public class TagToggleButton<T extends Pane> {
     
     public TagToggleButton(Tag tag, T parant){
         this.tag = tag;
-        createTagToggleButten(parant);
+        createTagToggleButton(parant);
     }
     
     
-    private void createTagToggleButten(T parant) {
+    private void createTagToggleButton(T parant) {
         var toggleButton = new ToggleButton();
         this.toggleButton = toggleButton;
         toggleButton.setText("#" + tag.getName());

@@ -52,7 +52,7 @@ public class PowerGeneratorDialog {
         disableEditability();
         
         
-        ANDOM_POWER_BUTTON.setOnAction(PowerGeneratorDialog::onClickRandomPowerButten);
+        ANDOM_POWER_BUTTON.setOnAction(PowerGeneratorDialog::onClickRandomPowerButton);
         
     }
     
@@ -109,7 +109,7 @@ public class PowerGeneratorDialog {
     }
     
     
-    private static void onClickRandomPowerButten(ActionEvent actionEvent) {
+    private static void onClickRandomPowerButton(ActionEvent actionEvent) {
         var powerGenerator = SuperPowerGenerator.getInstance();
         var power = powerGenerator.getRandomPower();
         

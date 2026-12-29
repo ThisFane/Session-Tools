@@ -102,9 +102,9 @@ public class SessionToolsController implements Initializable {
     
     public List<Tag> getSelectedTagsFilter(){
         List<Tag> tags = new ArrayList<>();
-        for (var tagButten : tagFilterButtons){
-            if (!tagButten.getToggleButton().isSelected()) continue;
-            tags.add(tagButten.getTag());
+        for (var tagButton : tagFilterButtons){
+            if (!tagButton.getToggleButton().isSelected()) continue;
+            tags.add(tagButton.getTag());
         }
         
         return tags;
@@ -165,9 +165,9 @@ public class SessionToolsController implements Initializable {
         if (campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags() != null) {
             List<String> tags = new ArrayList<>();
             for (var tag : campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags()) {
-                var filterButten = new TagToggleButton(tag, filterTabContent);
-                filterButten.getToggleButton().setOnAction(event -> filterNotes());
-                tagFilterButtons.add(filterButten);
+                var filterButton = new TagToggleButton(tag, filterTabContent);
+                filterButton.getToggleButton().setOnAction(event -> filterNotes());
+                tagFilterButtons.add(filterButton);
             }
         }
     }

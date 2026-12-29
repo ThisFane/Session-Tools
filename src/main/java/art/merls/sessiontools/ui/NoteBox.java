@@ -24,7 +24,6 @@ import static javafx.scene.Node.BASELINE_OFFSET_SAME_AS_HEIGHT;
 
 public class NoteBox<T extends Pane> {
     private final Note note;
-    private final String noteContent;
     private final String time;
     private final List<String> tags;
     private final SessionToolsController sessionToolsController;
@@ -32,14 +31,10 @@ public class NoteBox<T extends Pane> {
     private TextArea textArea;
     private final List<TagToggleButton> tagToggleButtons = new ArrayList<>();
     
-    private static final String boldPattern = "\\*\\*(.+?)\\*\\*";
-    private static final String italicPattern = "__(.+?)__";
-    private static final String plainPattern  = "([^*_]+)";
-    private static final String bigPattern  = "%%(.+?)%%";
+
     
     public NoteBox(@NotNull Note note, T parant, SessionToolsController controller) {
         this.note = note;
-        this.noteContent = note.getContent();
         this.time = note.getTimeAsString();
         this.tags = note.getTagsAsString();
         sessionToolsController = controller;
@@ -56,7 +51,7 @@ public class NoteBox<T extends Pane> {
         container.setStyle( "-fx-background-color: " + note.getColor() +";");
         
         
-        TextFlow noteText = new TextFlow(formatTextInNodes().toArray(new Text[0]));
+        TextFlow noteText = new TextFlow(BasicFormatingHelper.formatTextInNodes(note).toArray(new Text[0]));
         VBox.setVgrow(noteText, Priority.SOMETIMES);
         noteText.setMinHeight(BASELINE_OFFSET_SAME_AS_HEIGHT);
         
@@ -66,48 +61,7 @@ public class NoteBox<T extends Pane> {
         parent.getChildren().add(container);
     }
     
-    private @NotNull List<Text> formatTextInNodes(){
-        List<Text> notes = new ArrayList<>();
-        List<Map.Entry<String, TextStyle>> formattedParts = new ArrayList<>();
-     
-        var patterns = Pattern.compile(boldPattern + "|" + italicPattern + "|" +  bigPattern  + "|" + plainPattern);
-        var matcher = patterns.matcher(noteContent);
-        
-        processMatcherResults(matcher, formattedParts);
-        
-        for (var entry : formattedParts) {
-            var text = styleTextFromEntry(entry);
-            notes.add(text);
-        }
-        
-
-        return notes;
-    }
     
-    private static @NotNull Text styleTextFromEntry(Map.@NotNull Entry<String, TextStyle> entry) {
-        var text = new Text(entry.getKey());
-        switch (entry.getValue()) {
-            case TextStyle.BOLD -> text.setStyle("-fx-font-weight: bold; -fx-font-size: 15px; -fx-fill: white;");
-            case TextStyle.ITALIC -> text.setStyle("-fx-font-style: italic; -fx-font-size: 15px; -fx-fill: white;");
-            case TextStyle.BIG -> text.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-fill: white;");
-            default -> text.setStyle("-fx-font-size: 14px; -fx-fill: white;");
-        }
-        return text;
-    }
-    
-    private static void processMatcherResults(@NotNull Matcher matcher, List<Map.Entry<String, TextStyle>> formattedParts) {
-        while (matcher.find()) {
-            if (matcher.group(1) != null) {
-                formattedParts.add(Map.entry(matcher.group(1), TextStyle.BOLD));
-            } else if (matcher.group(2) != null) {
-                formattedParts.add(Map.entry(matcher.group(2), TextStyle.ITALIC));
-            } else if (matcher.group(3) != null){
-                formattedParts.add(Map.entry(matcher.group(3), TextStyle.BIG));
-            } else {
-                formattedParts.add(Map.entry(matcher.group(4), TextStyle.NORMAL));
-            }
-        }
-    }
     
     private @NotNull HBox createMetaBox(T parent) {
         HBox metaBox = new HBox(10);
@@ -199,6 +153,8 @@ public class NoteBox<T extends Pane> {
         tagBox.setVgap(10);
         
         borderPane.setBottom(tagBox);
+        
+        var noteContent = note.getContent();
         
         var label = new Label("Edit Note Content:");
         int maxTextLength = 500 - noteContent.length();
