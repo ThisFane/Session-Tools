@@ -53,7 +53,6 @@ Session Tool supports simple formatting for notes:
 |---|---|
 | `**text**` | **Bold text** |
 | `__text__` | *Italic text* |
-| `%%text%%` | Large, bold text |
 
 Plain text is supported as usual.
 
