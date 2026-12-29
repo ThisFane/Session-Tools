@@ -86,12 +86,6 @@ public class SessionToolController implements Initializable {
     @FXML
     private FlowPane filterTabContent;
     @FXML
-    private Tab selectTab;
-    @FXML
-    private Tab filterTab;
-    @FXML
-    private Tab searchTab;
-    @FXML
     private TextField searchTextField;
     private final List<TagToggleButten> tagToggleButtons = new ArrayList<>();
     private final List<TagToggleButten> tagFilterButtons = new ArrayList<>();
@@ -100,8 +94,6 @@ public class SessionToolController implements Initializable {
     private boolean autoBackupEnabled = true;
     private int maxBackups = 10;
     
-    @FXML
-    private javafx.scene.control.MenuItem settingsMenuItem;
 
     
     public void close() {
@@ -477,11 +469,7 @@ public class SessionToolController implements Initializable {
     private void onPowerGenMenuClick(){
         var pGen = SuperPowerGenerator.getInstance();
         var power = pGen.getRandomPower();
-        System.out.println("___________Random Power Test________________");
-        System.out.println(power.getTitle());
-        System.out.println(power.getDescription());
-        System.out.println(power.getUrl());
-        System.out.println("________________________________");
+  
         PowerDialog.openPowerDialog(this,noteAnchor);
     }
     
@@ -649,7 +637,6 @@ public class SessionToolController implements Initializable {
         }
         
         // No save file found
-        System.out.println("No save file found.");
         loadBackupSettings();
     }
     
@@ -664,7 +651,6 @@ public class SessionToolController implements Initializable {
             List<String> campaignNames = gson.fromJson(indexContent, listType);
             
             if (campaignNames == null || campaignNames.isEmpty()) {
-                System.out.println("No campaigns in index file.");
                 loadBackupSettings();
                 return;
             }
@@ -675,17 +661,13 @@ public class SessionToolController implements Initializable {
                 Campaign campaign = loadCampaignByName(gson, name);
                 if (campaign != null) {
                     campaigns.add(campaign);
-                } else {
-                    System.err.println("Warning: Could not find file for campaign: " + name);
                 }
             }
             
             if (!campaigns.isEmpty()) {
                 campaignComboBox.getItems().setAll(campaigns);
-                System.out.println("Data loaded successfully from per-campaign files.");
             }
         } catch (IOException e) {
-            System.err.println("Error reading index file: " + e.getMessage());
             loadBackupSettings();
             return;
         }
@@ -729,7 +711,6 @@ public class SessionToolController implements Initializable {
             String content = Files.readString(campaignFile);
             return gson.fromJson(content, Campaign.class);
         } catch (IOException e) {
-            System.err.println("Error loading campaign " + name + ": " + e.getMessage());
             return null;
         }
     }
@@ -738,7 +719,6 @@ public class SessionToolController implements Initializable {
      * Migrates from the old data.json format to the new per-campaign file format.
      */
     private void migrateFromOldFormat(Gson gson) {
-        System.out.println("Migrating from old data.json format to per-campaign files...");
         
         try {
             String fileContent = Files.readString(Paths.get(SaveUtil.getSaveFileLocation()));
@@ -776,7 +756,6 @@ public class SessionToolController implements Initializable {
                 
                 // Delete the old data.json file
                 Files.delete(Paths.get(SaveUtil.getSaveFileLocation()));
-                System.out.println("Migration completed successfully. Old data.json deleted.");
                 
                 // Load the campaigns
                 campaignComboBox.getItems().setAll(campaigns);
@@ -814,7 +793,6 @@ public class SessionToolController implements Initializable {
                             }
                             
                             Files.delete(Paths.get(SaveUtil.getSaveFileLocation()));
-                            System.out.println("Migration from auto-fixed JSON completed.");
                             
                             campaignComboBox.getItems().setAll(campaigns);
                             loadBackupSettings();
@@ -893,7 +871,7 @@ public class SessionToolController implements Initializable {
             // Map from button text to backup path
             Map<ButtonType, java.nio.file.Path> backupButtons = new HashMap<>();
             
-            // Add restore buttons for each backup (newest first, limit to 5 most recent)
+            // Add restore buttons for each back up (newest first, limit to 5 most recent)
             int maxShow = Math.min(5, backups.size());
             for (int i = backups.size() - 1; i >= backups.size() - maxShow; i--) {
                 String btnText = "Restore " + backups.get(i).getFileName().toString();
@@ -1176,51 +1154,7 @@ public class SessionToolController implements Initializable {
         return sb.toString();
     }
     
-    /**
-     * Generates markdown for a single campaign with filtered sessions and notes.
-     * Kept for backward compatibility.
-     */
-    private String generateMarkdown(Campaign campaign, List<Session> sessionsToExport, Map<Session, List<Note>> notesMap) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("# ").append(escapeMarkdown(campaign.getName())).append("\n\n");
-        
-        for (int i = 0; i < sessionsToExport.size(); i++) {
-            Session session = sessionsToExport.get(i);
-            sb.append("## Session ").append(i + 1)
-              .append(" - ").append(session.getDateAsString()).append("\n\n");
-            
-            List<Note> notes = notesMap.containsKey(session) ? notesMap.get(session) : session.getNotes();
-            if (notes == null || notes.isEmpty()) {
-                sb.append("*No notes in this session.*\n\n");
-                continue;
-            }
-            
-            for (Note note : notes) {
-                sb.append("### Note (").append(note.getTimeAsString()).append(")\n\n");
-                
-                String content = note.getContent();
-                if (content.contains("\n")) {
-                    sb.append("```\n").append(escapeMarkdown(content)).append("\n```\n\n");
-                } else {
-                    sb.append(escapeMarkdown(content)).append("\n\n");
-                }
-                
-                List<Tag> tags = note.getTags();
-                if (!tags.isEmpty()) {
-                    sb.append("**Tags:** ");
-                    for (int j = 0; j < tags.size(); j++) {
-                        sb.append("`").append(tags.get(j).getName()).append("`");
-                        if (j < tags.size() - 1) {
-                            sb.append(", ");
-                        }
-                    }
-                    sb.append("\n\n");
-                }
-            }
-        }
-        
-        return sb.toString();
-    }
+    
     
     @FXML
     public void importMarkdown() {
@@ -1370,7 +1304,7 @@ public class SessionToolController implements Initializable {
             // Session header (H2)
             if (line.startsWith("## ") && !line.startsWith("### ")) {
                 // Save previous note if any
-                if (currentSession != null && noteContent.length() > 0) {
+                if (currentSession != null && !noteContent.isEmpty()) {
                     currentSession.addNote(noteContent.toString().trim(), currentTags);
                     noteContent.setLength(0);
                     currentTags.clear();
@@ -1398,7 +1332,7 @@ public class SessionToolController implements Initializable {
             // Note header (H3)
             if (line.startsWith("### ") && !line.startsWith("#### ")) {
                 // Save previous note if any
-                if (currentSession != null && noteContent.length() > 0) {
+                if (currentSession != null && !noteContent.isEmpty()) {
                     currentSession.addNote(noteContent.toString().trim(), currentTags);
                     noteContent.setLength(0);
                     currentTags.clear();
@@ -1428,12 +1362,12 @@ public class SessionToolController implements Initializable {
             if (currentSession != null) {
                 String contentLine = unescapeMarkdown(line);
                 if (inCodeBlock) {
-                    if (noteContent.length() > 0) {
+                    if (!noteContent.isEmpty()) {
                         noteContent.append("\n");
                     }
                     noteContent.append(contentLine);
                 } else {
-                    if (noteContent.length() > 0) {
+                    if (!noteContent.isEmpty()) {
                         noteContent.append(" ");
                     }
                     noteContent.append(contentLine);
@@ -1442,7 +1376,7 @@ public class SessionToolController implements Initializable {
         }
         
         // Save last note if any
-        if (currentSession != null && noteContent.length() > 0) {
+        if (currentSession != null && !noteContent.isEmpty()) {
             currentSession.addNote(noteContent.toString().trim(), currentTags);
         }
         

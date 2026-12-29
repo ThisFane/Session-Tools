@@ -21,12 +21,6 @@ The following direct dependencies are declared for the application. License link
 | Gson | 2.13.2 | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | JetBrains Annotations | 26.0.2 | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | OpenJFX | 26 | [GPL-2.0 with the Classpath Exception](https://openjdk.org/legal/gplv2+ce.html) |
-| ControlsFX | 11.2.1 | [BSD 3-Clause](https://opensource.org/license/bsd-3-clause/) |
-| FormsFX | 11.6.0 | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
-| ValidatorFX | 0.6.1 | [BSD 3-Clause](https://opensource.org/license/bsd-3-clause/) |
-| Ikonli | 12.3.1 | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
-| BootstrapFX | 0.4.0 | [MIT License](https://opensource.org/license/mit/) |
-| TilesFX | 21.0.9 | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | Apache Commons Lang | 3.20.0 | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 
 This table lists direct dependencies only. The packaged application may also contain transitive dependencies and platform-specific native components. Before distributing a release, verify the resolved runtime and native components and include their applicable copyright notices and full license texts with each installer or app image.

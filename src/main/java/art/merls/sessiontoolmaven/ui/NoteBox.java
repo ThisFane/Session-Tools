@@ -180,10 +180,9 @@ public class NoteBox<T extends Pane> {
         Stage stage = new Stage();
         var layout= setUpEditWindowLayout(stage);
         Scene scene = new Scene(layout);
-        stage.setWidth(400);
-        stage.setHeight(300);
+        stage.setWidth(600);
+        stage.setHeight(400);
         stage.setTitle("Edit Note");
-        stage.setResizable(false);
         scene.getStylesheets().add(getClass().getResource("/art/merls/sessiontoolmaven/flat.css").toExternalForm());
         stage.initOwner(parent.getScene().getWindow());
         SceneSetupUtil.setAppIcon(stage);
