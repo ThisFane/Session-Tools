@@ -4,7 +4,7 @@ import art.merls.sessiontools.data.Campaign;
 import art.merls.sessiontools.data.Note;
 import art.merls.sessiontools.data.Session;
 import art.merls.sessiontools.data.Tag;
-import art.merls.sessiontools.generators.powers.PowerDialog;
+import art.merls.sessiontools.generators.powers.PowerGeneratorDialog;
 import art.merls.sessiontools.generators.powers.SuperPowerGenerator;
 import art.merls.sessiontools.ui.EmojiPicker;
 import art.merls.sessiontools.ui.StatsDialog;
@@ -472,7 +472,7 @@ public class SessionToolsController implements Initializable {
         var pGen = SuperPowerGenerator.getInstance();
         var power = pGen.getRandomPower();
   
-        PowerDialog.openPowerDialog(this,noteAnchor);
+        PowerGeneratorDialog.openPowerGeneratorDialog(this,noteAnchor);
     }
     
     
