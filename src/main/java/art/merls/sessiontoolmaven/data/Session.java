@@ -44,15 +44,7 @@ public class Session {
         return notes;
     }
     
-    /**
-     * Adds a new note with the specified content to the session's list of notes.
-     *
-     * @param noteContent The content of the note to be added. It must be a non-null string
-     *                    representing the text content of the new note.
-     */
-    public void addNote(String noteContent) {
-        notes.add(new Note(noteContent));
-    }
+
     
     public void addNote(String noteContent, List<Tag> tags) {
         notes.addFirst(new Note(noteContent, tags));
@@ -79,15 +71,6 @@ public class Session {
     }
     
     
-    
-    /**
-     * Sets the team pool identifier associated with this session.
-     *
-     * @param teamPool A byte representing the team pool identifier to be assigned.
-     */
-    public void setTeamPool(byte teamPool) {
-        this.teamPool = teamPool;
-    }
     
     /**
      * Decrements the team pool value associated with the current session by 1.

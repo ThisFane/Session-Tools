@@ -149,7 +149,7 @@ public class SessionToolController implements Initializable {
         if (campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags() != null) {
             List<String> tags = new ArrayList<>();
             for (var tag : campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags()) {
-                tagToggleButtons.add(new TagToggleButten(tag, tagBox, this));
+                tagToggleButtons.add(new TagToggleButten(tag, tagBox));
             }
         }
         
@@ -173,7 +173,7 @@ public class SessionToolController implements Initializable {
         if (campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags() != null) {
             List<String> tags = new ArrayList<>();
             for (var tag : campaignComboBox.getSelectionModel().getSelectedItem().getCampaignTags()) {
-                var filterButten = new TagToggleButten(tag, filterTabContent, this);
+                var filterButten = new TagToggleButten(tag, filterTabContent);
                 filterButten.getToggleButton().setOnAction(event -> filterNotes());
                 tagFilterButtons.add(filterButten);
             }
@@ -400,14 +400,16 @@ public class SessionToolController implements Initializable {
         
         mainBox.getChildren().remove(menuBar);
         
-        if (!SystemUtils.IS_OS_LINUX) {
-            titelLabel.setText("Session Tool");
-        }
-        
         var headerBar = new HeaderBar();
         headerBar.setId("headerBar");
-        mainBox.getChildren().addFirst(headerBar);
         headerBar.setCenter(titelLabel);
+        
+        if (!SystemUtils.IS_OS_LINUX) {
+            titelLabel.setText("Session Tool");
+            mainBox.getChildren().addFirst(headerBar);
+        }
+        
+       
         
         createNoteButton.setDisable(true);
         

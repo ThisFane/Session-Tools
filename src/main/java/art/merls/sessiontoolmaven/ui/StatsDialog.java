@@ -8,7 +8,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.chart.*;
 import javafx.scene.control.*;
@@ -314,7 +313,7 @@ public class StatsDialog {
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         series.setName("Usage");
         for (CampaignStats.TagCount tc : topTags) {
-            series.getData().add(new XYChart.Data<>(tc.tagName, tc.count));
+            series.getData().add(new XYChart.Data<>(tc.tagName(), tc.count()));
         }
         chart.getData().add(series);
 
@@ -340,7 +339,7 @@ public class StatsDialog {
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         series.setName("Usage");
         for (CampaignStats.TagCount tc : topTags) {
-            series.getData().add(new XYChart.Data<>(tc.tagName, tc.count));
+            series.getData().add(new XYChart.Data<>(tc.tagName(), tc.count()));
         }
         chart.getData().add(series);
 
@@ -359,14 +358,14 @@ public class StatsDialog {
 
         ObservableList<PieChart.Data> data = FXCollections.observableArrayList();
         for (CampaignStats.TagCount tc : topTags) {
-            data.add(new PieChart.Data(tc.tagName, tc.count));
+            data.add(new PieChart.Data(tc.tagName(), tc.count()));
         }
 
         // Group remaining as "Other" if more than 10
         if (currentStats.tagCounts.size() > 10) {
             int otherCount = currentStats.tagCounts.stream()
                     .skip(10)
-                    .mapToInt(tc -> tc.count)
+                    .mapToInt(tc -> tc.count())
                     .sum();
             data.add(new PieChart.Data("Other", otherCount));
         }
@@ -485,8 +484,8 @@ public class StatsDialog {
         notesSeries.setName("Notes");
 
         for (CampaignStats.ActivityPoint ap : data) {
-            sessionsSeries.getData().add(new XYChart.Data<>(ap.period, ap.sessions));
-            notesSeries.getData().add(new XYChart.Data<>(ap.period, ap.notes));
+            sessionsSeries.getData().add(new XYChart.Data<>(ap.period(), ap.sessions()));
+            notesSeries.getData().add(new XYChart.Data<>(ap.period(), ap.notes()));
         }
         chart.getData().addAll(sessionsSeries, notesSeries);
 
@@ -510,8 +509,8 @@ public class StatsDialog {
         notesSeries.setName("Notes");
 
         for (CampaignStats.ActivityPoint ap : data) {
-            sessionsSeries.getData().add(new XYChart.Data<>(ap.period, ap.sessions));
-            notesSeries.getData().add(new XYChart.Data<>(ap.period, ap.notes));
+            sessionsSeries.getData().add(new XYChart.Data<>(ap.period(), ap.sessions()));
+            notesSeries.getData().add(new XYChart.Data<>(ap.period(), ap.notes()));
         }
         chart.getData().addAll(sessionsSeries, notesSeries);
 
@@ -525,9 +524,9 @@ public class StatsDialog {
 
         ObservableList<PieChart.Data> pieData = FXCollections.observableArrayList();
         for (CampaignStats.ActivityPoint ap : data) {
-            int total = ap.sessions + ap.notes;
+            int total = ap.sessions() + ap.notes();
             if (total > 0) {
-                pieData.add(new PieChart.Data(ap.period, total));
+                pieData.add(new PieChart.Data(ap.period(), total));
             }
         }
         chart.setData(pieData);
@@ -610,7 +609,7 @@ public class StatsDialog {
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         series.setName("Notes");
         for (CampaignStats.SessionNoteCount snc : currentStats.notesPerSession) {
-            series.getData().add(new XYChart.Data<>("S" + (snc.sessionIndex + 1), snc.noteCount));
+            series.getData().add(new XYChart.Data<>("S" + (snc.sessionIndex() + 1), snc.noteCount()));
         }
         chart.getData().add(series);
 
@@ -632,7 +631,7 @@ public class StatsDialog {
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         series.setName("Notes");
         for (CampaignStats.SessionNoteCount snc : currentStats.notesPerSession) {
-            series.getData().add(new XYChart.Data<>("S" + (snc.sessionIndex + 1), snc.noteCount));
+            series.getData().add(new XYChart.Data<>("S" + (snc.sessionIndex() + 1), snc.noteCount()));
         }
         chart.getData().add(series);
 
@@ -649,17 +648,17 @@ public class StatsDialog {
 
         // Limit to top 10 sessions by note count, group rest as "Other"
         List<CampaignStats.SessionNoteCount> sorted = currentStats.notesPerSession.stream()
-                .sorted(Comparator.comparingInt(s -> -s.noteCount))
+                .sorted(Comparator.comparingInt(s -> -s.noteCount()))
                 .collect(Collectors.toList());
 
         int count = 0;
         int otherCount = 0;
         for (CampaignStats.SessionNoteCount snc : sorted) {
             if (count < 10) {
-                data.add(new PieChart.Data("S" + (snc.sessionIndex + 1), snc.noteCount));
+                data.add(new PieChart.Data("S" + (snc.sessionIndex() + 1), snc.noteCount()));
                 count++;
             } else {
-                otherCount += snc.noteCount;
+                otherCount += snc.noteCount();
             }
         }
         if (otherCount > 0) {

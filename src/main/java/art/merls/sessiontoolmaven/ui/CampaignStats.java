@@ -170,80 +170,61 @@ public class CampaignStats {
 
         return stats;
     }
-
-    private static List<ActivityPoint> computeActivity(List<Session> sessions, List<Note> allNotes, boolean weekly) {
+    
+    private static List<ActivityPoint> computeActivity(
+            List<Session> sessions,
+            List<Note> allNotes,
+            boolean weekly) {
+        
         if (sessions.isEmpty()) return Collections.emptyList();
-
+        
         // Group sessions and notes by week or month
-        Map<String, int[]> buckets = new LinkedHashMap<>(); // key -> [sessionCount, noteCount]
-
-        WeekFields wf = WeekFields.of(Locale.getDefault());
-
+        Map<String, int[]> buckets = new LinkedHashMap<>();
+        
+        WeekFields weekFields = WeekFields.of(Locale.getDefault());
+        
         for (Session s : sessions) {
-            LocalDateTime dt = s.getDate();
-            if (dt == null) continue;
-            String key;
-            if (weekly) {
-                int week = dt.get(wf.weekOfWeekBasedYear());
-                key = dt.getYear() + "-W" + String.format("%02d", week);
-            } else {
-                key = dt.getYear() + "-" + String.format("%02d", dt.getMonthValue());
-            }
-            buckets.computeIfAbsent(key, k -> new int[2]);
+            LocalDateTime localDateTime = s.getDate();
+            if (localDateTime == null) continue;
+            
+            String key = getBucketKey(localDateTime, weekly, weekFields);
+            buckets.computeIfAbsent(key, _ -> new int[2]);
             buckets.get(key)[0]++;
         }
-
+        
         for (Note note : allNotes) {
-            LocalDateTime dt = note.getTime();
-            if (dt == null) continue;
-            String key;
-            if (weekly) {
-                int week = dt.get(wf.weekOfWeekBasedYear());
-                key = dt.getYear() + "-W" + String.format("%02d", week);
-            } else {
-                key = dt.getYear() + "-" + String.format("%02d", dt.getMonthValue());
-            }
-            buckets.computeIfAbsent(key, k -> new int[2]);
+            LocalDateTime localDateTime = note.getTime();
+            if (localDateTime == null) continue;
+            
+            String key = getBucketKey(localDateTime, weekly, weekFields);
+            buckets.computeIfAbsent(key, _ -> new int[2]);
             buckets.get(key)[1]++;
         }
-
+        
         return buckets.entrySet().stream()
-                .sorted(Map.Entry.comparingByKey())
-                .map(e -> new ActivityPoint(e.getKey(), e.getValue()[0], e.getValue()[1]))
-                .collect(Collectors.toList());
+                       .sorted(Map.Entry.comparingByKey())
+                       .map(e -> new ActivityPoint(e.getKey(), e.getValue()[0], e.getValue()[1]))
+                       .collect(Collectors.toList());
+    }
+    
+    private static String getBucketKey(LocalDateTime localDateTime, boolean weekly, WeekFields wf) {
+        
+        if (weekly) {
+            int week = localDateTime.get(wf.weekOfWeekBasedYear());
+            return localDateTime.getYear() + "-W" + String.format("%02d", week);
+        }
+        
+        return localDateTime.getYear() + "-" + String.format("%02d", localDateTime.getMonthValue());
     }
 
     // ---- Nested data classes ----
-
-    public static class TagCount {
-        public final String tagName;
-        public final int count;
-
-        public TagCount(String tagName, int count) {
-            this.tagName = tagName;
-            this.count = count;
-        }
+    
+    public record TagCount(String tagName, int count) {
     }
-
-    public static class ActivityPoint {
-        public final String period;
-        public final int sessions;
-        public final int notes;
-
-        public ActivityPoint(String period, int sessions, int notes) {
-            this.period = period;
-            this.sessions = sessions;
-            this.notes = notes;
-        }
+    
+    public record ActivityPoint(String period, int sessions, int notes) {
     }
-
-    public static class SessionNoteCount {
-        public final int sessionIndex;
-        public final int noteCount;
-
-        public SessionNoteCount(int sessionIndex, int noteCount) {
-            this.sessionIndex = sessionIndex;
-            this.noteCount = noteCount;
-        }
+    
+    public record SessionNoteCount(int sessionIndex, int noteCount) {
     }
 }

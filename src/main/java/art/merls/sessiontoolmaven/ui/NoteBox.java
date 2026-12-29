@@ -15,7 +15,6 @@ import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
@@ -24,14 +23,14 @@ import java.util.regex.Pattern;
 import static javafx.scene.Node.BASELINE_OFFSET_SAME_AS_HEIGHT;
 
 public class NoteBox<T extends Pane> {
-    private Note note;
-    private String noteContent = "";
-    private String time = LocalDateTime.MIN.toString();
-    private List<String> tags;
-    private SessionToolController sessionToolController;
+    private final Note note;
+    private final String noteContent;
+    private final String time;
+    private final List<String> tags;
+    private final SessionToolController sessionToolController;
     private Label symbolCount;
     private TextArea textArea;
-    private List<TagToggleButten> tagToggleButtons = new ArrayList<>();
+    private final List<TagToggleButten> tagToggleButtons = new ArrayList<>();
     
     private static final String boldPattern = "\\*\\*(.+?)\\*\\*";
     private static final String italicPattern = "__(.+?)__";
@@ -122,7 +121,7 @@ public class NoteBox<T extends Pane> {
         Label timestampLabel = new Label(time);
         timestampLabel.setStyle("-fx-font-size: 10px;");
         
-        metaBox.getChildren().addAll(createTagsFlow(), spacer, timestampLabel, createColorChangeButton(parent), createEditButton(parent) , createDeleteButton());
+        metaBox.getChildren().addAll(createTagsFlow(), spacer, timestampLabel, createColorChangeButton(), createEditButton(parent) , createDeleteButton());
         return metaBox;
     }
     
@@ -142,23 +141,23 @@ public class NoteBox<T extends Pane> {
     private @NotNull Button createDeleteButton() {
         Button deleteButton = new Button("\uD83D\uDDD1");
         deleteButton.setStyle("-fx-background-color: transparent; -fx-font-size: 16px; -fx-cursor: hand; -fx-padding: 0 5 0 5;");
-        deleteButton.setOnAction(e -> removeNote(this.note));
+        deleteButton.setOnAction(_ -> removeNote(this.note));
         return deleteButton;
     }
     
     private @NotNull Button createEditButton(T parent) {
         Button editButton = new Button("✎");
         editButton.setStyle("-fx-background-color: transparent; -fx-font-size: 16px; -fx-cursor: hand; -fx-padding: 0 5 0 5;");
-        editButton.setOnAction(e -> editNoteWindow(parent));
+        editButton.setOnAction(_ -> editNoteWindow(parent));
         return editButton;
     }
     
-    private @NotNull ColorPicker createColorChangeButton(T parent) {
+    private @NotNull ColorPicker createColorChangeButton() {
         ColorPicker colorPicker = new ColorPicker(Color.web(note.getColor()));
         colorPicker.setPadding(new Insets(0, 0, 4, 0));
         colorPicker.setPrefWidth(42);
         
-        colorPicker.setOnAction(e -> {
+        colorPicker.setOnAction(_ -> {
             note.setColor('#' + colorPicker.getValue().toString().substring(2));
             sessionToolController.reloadData();
         });
@@ -213,7 +212,7 @@ public class NoteBox<T extends Pane> {
         
         
         Button saveButton = new Button("Save Changes");
-        saveButton.setOnAction(e -> {
+        saveButton.setOnAction(_ -> {
             note.updateContent(textArea.getText());
             note.setNoteTags(tagToggleButtons.stream().filter(tagToggleButten -> tagToggleButten.getToggleButton().isSelected()).map(TagToggleButten::getTag).toList());
             sessionToolController.reloadData();
@@ -224,7 +223,7 @@ public class NoteBox<T extends Pane> {
         
         root.getChildren().addAll(label, textArea, symbolCount, tagBox, saveButton);
         
-        textArea.textProperty().addListener((observable, oldValue, newValue) -> onContentChanged());
+        textArea.textProperty().addListener((_, _, _) -> onContentChanged());
         
         symbolCount.setText(textArea.getText().length() + "/" + 500);
         
@@ -251,7 +250,7 @@ public class NoteBox<T extends Pane> {
     public void addTagsTooElement(FlowPane element){
         ArrayList<TagToggleButten> tags = new ArrayList<>();
         for (var tag : sessionToolController.getSelectedCampaign().getCampaignTags()){
-            tags.add(new TagToggleButten(tag,element, sessionToolController));
+            tags.add(new TagToggleButten(tag,element));
         }
         
         

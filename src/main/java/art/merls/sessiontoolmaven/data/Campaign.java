@@ -114,16 +114,6 @@ public class Campaign {
         return campaignTags;
     }
     
-    /**
-     * Adds a new tag to the list of campaign tags for the current campaign.
-     * The tag is encapsulated in a {@link Tag} object before adding it to the collection.
-     *
-     * @param newTag The name of the tag to be added to the campaign.
-     */
-    public void addCampaignTag(String newTag) {
-        campaignTags.add(new Tag(newTag));
-    }
-    
     public void setTagsFromString(List<String> tags) {
         if (tags == null) return;
         campaignTags.clear();

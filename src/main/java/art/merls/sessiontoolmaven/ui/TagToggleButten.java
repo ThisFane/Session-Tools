@@ -8,12 +8,10 @@ import javafx.scene.layout.Pane;
 
 public class TagToggleButten<T extends Pane> {
     private final Tag tag;
-    private final SessionToolController sessionToolController;
     private ToggleButton toggleButton;
     
-    public TagToggleButten(Tag tag, T parant, SessionToolController controller){
+    public TagToggleButten(Tag tag, T parant){
         this.tag = tag;
-        sessionToolController = controller;
         createTagToggleButten(parant);
     }
     

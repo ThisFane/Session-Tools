@@ -17,6 +17,8 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.jetbrains.annotations.NotNull;
 
+import java.net.URL;
+
 
 public class PowerDialog {
     
@@ -34,7 +36,9 @@ public class PowerDialog {
         popUp.setScene(scene);
         popUp.initModality(Modality.APPLICATION_MODAL);
         popUp.initOwner(parent.getScene().getWindow());
-        scene.getStylesheets().add(parentController.getClass().getResource(ResourceLocation.getStyleSheet()).toExternalForm());
+        URL url = parentController.getClass().getResource(ResourceLocation.getStyleSheet());
+        assert url != null;
+        scene.getStylesheets().add(url.toExternalForm());
         SceneSetupUtil.setAppIcon(popUp);
         popUp.setTitle("Random Power Gen");
         
@@ -58,7 +62,7 @@ public class PowerDialog {
         powerTitleURL.setMaxWidth(Double.MAX_VALUE);
         
         var randomPowerButten = new Button("New Power");
-        randomPowerButten.setOnAction(event -> onClickRandomPowerButten(powerTitleText, powerTitleDescription, powerTitleURL));
+        randomPowerButten.setOnAction(_ -> onClickRandomPowerButten(powerTitleText, powerTitleDescription, powerTitleURL));
         
         vBox.getChildren().addAll(powerDialogTitle, powerTitleText, powerTitleDescription, powerTitleURL, randomPowerButten);
         
@@ -76,7 +80,7 @@ public class PowerDialog {
         
         urlField.setText(power.getUrl());
         
-        urlField.setOnAction(e -> {
+        urlField.setOnAction(_ -> {
             try {
                 java.awt.Desktop.getDesktop().browse(new java.net.URI(power.getUrl()));
             } catch (Exception ex) {

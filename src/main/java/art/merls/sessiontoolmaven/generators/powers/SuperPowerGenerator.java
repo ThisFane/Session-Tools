@@ -39,9 +39,12 @@ public class SuperPowerGenerator {
             System.err.println("powers.json not found on classpath");
         }
         
-        try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-            var data = json.fromJson(reader, PowerData.class);
-            this.powers = data.powers;
+        try {
+            assert stream != null;
+            try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+                var data = json.fromJson(reader, PowerData.class);
+                this.powers = data.powers;
+            }
         } catch (Exception e) {
             System.err.println("Failed to load powers.json Exception: " + e);
         }
