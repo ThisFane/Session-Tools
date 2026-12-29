@@ -1,3 +1,4 @@
+
 name: Build SessionTool
 
 on:
@@ -10,66 +11,61 @@ permissions:
 
 jobs:
   build-linux:
+    if: startsWith(github.ref, 'refs/tags/v')
     name: Build Linux AppImage
     runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-
       - name: Set up JDK 25
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "25"
           cache: maven
-
       - name: Check Java and Maven
         run: |
           java --version
           javac --version
           jpackage --version
           mvn --version
-
       - name: Download appimagetool
         run: |
           curl -L \
             https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage \
             -o /tmp/appimagetool
-
+          
           chmod +x /tmp/appimagetool
-
       - name: Read project version
         id: version
         shell: bash
         run: |
           VERSION=$(sed -n 's/.*<version>\(.*\)<\/version>.*/\1/p' pom.xml | head -n 1)
-
+          
           if [ -z "$VERSION" ]; then
             echo "ERROR: Could not determine Maven version"
             exit 1
           fi
-
+          
           PACKAGE_VERSION="${VERSION%%-*}"
-
+          
           if [[ ! "$PACKAGE_VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
             echo "ERROR: '$PACKAGE_VERSION' is not a valid jpackage version"
             echo "Use a version such as 1.0 or 1.0.1 in pom.xml"
             exit 1
           fi
-
+          
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "package_version=$PACKAGE_VERSION" >> "$GITHUB_OUTPUT"
-
+          
           echo "Project version: $VERSION"
           echo "Package version: $PACKAGE_VERSION"
-
       - name: Build JavaFX runtime
         run: |
           mvn clean javafx:jlink \
             -Djavafx.enablePreview=true \
             -Djavafx.suppressPreviewWarning=true
-
       - name: Check runtime image
         run: |
           if [ ! -d "target/app" ]; then
@@ -77,70 +73,67 @@ jobs:
             echo "Check <jlinkImageName>app</jlinkImageName> in pom.xml."
             exit 1
           fi
-
+          
           echo "Runtime image found:"
           ls -la target/app
-
       - name: Detect module and main class
         id: launcher
         shell: bash
         run: |
           MAIN_CLASS=$(grep -oP '(?<=<mainClass>).*?(?=</mainClass>)' pom.xml | head -n 1)
-
+          
           if [ -z "$MAIN_CLASS" ]; then
             echo "ERROR: Could not find <mainClass> in pom.xml"
             exit 1
           fi
-
+          
           if [[ "$MAIN_CLASS" == *'${'* ]]; then
             echo "ERROR: mainClass uses a Maven property:"
             echo "$MAIN_CLASS"
             exit 1
           fi
-
+          
           if [[ "$MAIN_CLASS" == */* ]]; then
             MODULE_SPEC="$MAIN_CLASS"
           else
             MODULE_FILE=$(find src/main/java -name module-info.java | head -n 1)
-
+          
             if [ -z "$MODULE_FILE" ]; then
               echo "ERROR: module-info.java not found"
               exit 1
             fi
-
+          
             MODULE_NAME=$(grep -oP '(?<=module )[\w.]+' "$MODULE_FILE" | head -n 1)
-
+          
             if [ -z "$MODULE_NAME" ]; then
               echo "ERROR: Could not determine module name"
               exit 1
             fi
-
+          
             MODULE_SPEC="$MODULE_NAME/$MAIN_CLASS"
           fi
-
+          
           MODULE_NAME="${MODULE_SPEC%%/*}"
           MAIN_CLASS="${MODULE_SPEC#*/}"
-
+          
           echo "Module: $MODULE_NAME"
           echo "Main class: $MAIN_CLASS"
           echo "Launcher: $MODULE_SPEC"
-
+          
           echo "module=$MODULE_NAME" >> "$GITHUB_OUTPUT"
           echo "main_class=$MAIN_CLASS" >> "$GITHUB_OUTPUT"
-
       - name: Check module in runtime image
         run: |
           MODULE="${{ steps.launcher.outputs.module }}"
-
+          
           if ! target/app/bin/java --list-modules | grep -q "^${MODULE}@\|^${MODULE}$"; then
             echo "ERROR: Module '$MODULE' is not in target/app"
             echo "Modules found:"
             target/app/bin/java --list-modules
             exit 1
           fi
-
+          
           echo "Module '$MODULE' is present."
-
       - name: Create application image
         run: |
           jpackage \
@@ -154,25 +147,24 @@ jobs:
             --java-options "--enable-native-access=javafx.graphics" \
             --java-options "--enable-final-field-mutation=com.google.gson" \
             --dest target
-
       - name: Prepare AppImage
         shell: bash
         run: |
           APP_DIR="target/SessionTool.AppDir"
-
+          
           rm -rf "$APP_DIR"
           mkdir -p "$APP_DIR/usr"
-
+          
           cp -a target/SessionTool/. "$APP_DIR/usr/"
-
+          
           cat > "$APP_DIR/AppRun" <<'EOF'
           #!/bin/sh
           HERE="$(dirname "$(readlink -f "$0")")"
           exec "$HERE/usr/bin/SessionTool" "$@"
           EOF
-
+          
           chmod +x "$APP_DIR/AppRun"
-
+          
           cat > "$APP_DIR/SessionTool.desktop" <<'EOF'
           [Desktop Entry]
           Name=SessionTool
@@ -183,50 +175,47 @@ jobs:
           Type=Application
           Categories=Development;
           EOF
-
+          
           mkdir -p "$APP_DIR/usr/share/applications"
-
+          
           cp "$APP_DIR/SessionTool.desktop" \
              "$APP_DIR/usr/share/applications/SessionTool.desktop"
-
+          
           ICON="src/main/resources/art/merls/sessiontoolmaven/icon.png"
-
+          
           if [ ! -f "$ICON" ]; then
             echo "ERROR: icon.png not found:"
             echo "$ICON"
             exit 1
           fi
-
+          
           mkdir -p "$APP_DIR/usr/share/icons/hicolor/512x512/apps"
-
+          
           cp "$ICON" \
             "$APP_DIR/usr/share/icons/hicolor/512x512/apps/SessionTool.png"
-
+          
           cp "$ICON" "$APP_DIR/SessionTool.png"
-
       - name: Build AppImage
         run: |
           VERSION="${{ steps.version.outputs.version }}"
           OUTPUT="target/SessionTool-${VERSION}-x86_64.AppImage"
-
+          
           APPIMAGE_EXTRACT_AND_RUN=1 \
             /tmp/appimagetool \
             target/SessionTool.AppDir \
             "$OUTPUT"
-
+          
           chmod +x "$OUTPUT"
-
+          
           echo "Created:"
           ls -lh "$OUTPUT"
-
       - name: Generate Linux checksum
         run: |
           cd target
-
+          
           sha256sum \
             "SessionTool-${{ steps.version.outputs.version }}-x86_64.AppImage" \
             > SHA256SUMS-linux
-
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v4
         with:
@@ -235,22 +224,20 @@ jobs:
             target/SessionTool-*-x86_64.AppImage
             target/SHA256SUMS-linux
 
-
   build-windows:
+    if: startsWith(github.ref, 'refs/tags/v')
     name: Build Windows MSI
     runs-on: windows-2025
 
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-
       - name: Set up JDK 25
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "25"
           cache: maven
-
       - name: Check Java and Maven
         shell: pwsh
         run: |
@@ -258,42 +245,40 @@ jobs:
           javac --version
           jpackage --version
           mvn --version
-
       - name: Read project version
         id: version
         shell: pwsh
         run: |
           [xml]$pom = Get-Content "pom.xml"
-
+          
           $versionNode = $pom.SelectSingleNode(
               "/*[local-name()='project']/*[local-name()='version']"
           )
-
+          
           if ($null -eq $versionNode) {
               Write-Error "Could not find <version> in pom.xml"
               exit 1
           }
-
+          
           $version = $versionNode.InnerText.Trim()
-
+          
           if ([string]::IsNullOrWhiteSpace($version)) {
               Write-Error "Project version is empty"
               exit 1
           }
-
+          
           $msiVersion = $version -replace '-.*$', ''
-
+          
           if ($msiVersion -notmatch '^\d+(\.\d+){0,2}$') {
               Write-Error "'$msiVersion' is not a valid MSI version. Use e.g. 1.0.1"
               exit 1
           }
-
+          
           Write-Host "Maven version: $version"
           Write-Host "MSI version:   $msiVersion"
-
+          
           "version=$version" >> $env:GITHUB_OUTPUT
           "msi_version=$msiVersion" >> $env:GITHUB_OUTPUT
-
       - name: Check required files
         shell: pwsh
         run: |
@@ -301,7 +286,7 @@ jobs:
               "pom.xml",
               "src/main/resources/art/merls/sessiontoolmaven/icon.ico"
           )
-
+          
           foreach ($file in $requiredFiles) {
               if (Test-Path $file) {
                   Write-Host "[OK] $file"
@@ -311,54 +296,51 @@ jobs:
                   exit 1
               }
           }
-
       - name: Build JavaFX runtime
         shell: pwsh
         run: |
           mvn clean javafx:jlink `
             "-Djavafx.enablePreview=true" `
             "-Djavafx.suppressPreviewWarning=true"
-
       - name: Check runtime image
         shell: pwsh
         run: |
           $runtimeImage = "target\app"
-
+          
           if (-not (Test-Path $runtimeImage)) {
               Write-Error "$runtimeImage was not created."
               Write-Host "Check <jlinkImageName>app</jlinkImageName> in pom.xml."
               exit 1
           }
-
+          
           Write-Host "[OK] $runtimeImage exists."
-
       - name: Detect module and main class
         id: launcher
         shell: pwsh
         run: |
           [xml]$pom = Get-Content "pom.xml"
-
+          
           $mainClassNode = $pom.SelectSingleNode(
               "//*[local-name()='mainClass']"
           )
-
+          
           if ($null -eq $mainClassNode) {
               Write-Error "No <mainClass> found in pom.xml"
               exit 1
           }
-
+          
           $mainClass = $mainClassNode.InnerText.Trim()
-
+          
           if ([string]::IsNullOrWhiteSpace($mainClass)) {
               Write-Error "mainClass is empty"
               exit 1
           }
-
+          
           if ($mainClass -match '\$\{') {
               Write-Error "mainClass uses a Maven property: $mainClass"
               exit 1
           }
-
+          
           if ($mainClass -match '/') {
               $moduleSpec = $mainClass
           }
@@ -368,71 +350,69 @@ jobs:
                   -Filter "module-info.java" `
                   -Recurse |
                   Select-Object -First 1
-
+          
               if ($null -eq $moduleInfo) {
                   Write-Error "module-info.java not found"
                   exit 1
               }
-
+          
               $moduleText = Get-Content $moduleInfo.FullName -Raw
-
+          
               if ($moduleText -notmatch '(?m)^\s*(?:open\s+)?module\s+([\w.]+)') {
                   Write-Error "Could not determine module name"
                   exit 1
               }
-
+          
               $moduleName = $Matches[1]
               $moduleSpec = "$moduleName/$mainClass"
           }
-
+          
           $moduleName = $moduleSpec.Split('/')[0]
           $mainClass = $moduleSpec.Substring($moduleSpec.IndexOf('/') + 1)
-
+          
           Write-Host "Module: $moduleName"
           Write-Host "Main class: $mainClass"
           Write-Host "Launcher: $moduleSpec"
-
+          
           "module=$moduleName" >> $env:GITHUB_OUTPUT
           "main_class=$mainClass" >> $env:GITHUB_OUTPUT
-
       - name: Check module in runtime image
         shell: pwsh
         run: |
           $javaExe = "target\app\bin\java.exe"
           $moduleName = "${{ steps.launcher.outputs.module }}"
-
+          
           if (-not (Test-Path $javaExe)) {
               Write-Error "$javaExe was not found"
               exit 1
           }
-
+          
           $modules = & $javaExe --list-modules
-
+          
           if (-not ($modules | Where-Object {
               $_ -match "^$([regex]::Escape($moduleName))(@|$)"
           })) {
               Write-Error "Module '$moduleName' is NOT in the runtime image."
-
+          
               Write-Host "Modules found:"
               $modules | ForEach-Object {
                   Write-Host "  $_"
               }
-
+          
               exit 1
           }
-
+          
           Write-Host "[OK] Module '$moduleName' is in the runtime image."
-
       - name: Build MSI
         shell: pwsh
         run: |
           $version = "${{ steps.version.outputs.msi_version }}"
           $output = "target\SessionTool-$version.msi"
-
+          
           if (Test-Path $output) {
               Remove-Item $output -Force
           }
-
+          
           $jpackageArgs = @(
               "--type", "msi",
               "--name", "SessionTool",
@@ -451,23 +431,23 @@ jobs:
               "--win-upgrade-uuid", "8f3c2a1e-5b7d-4c9a-9e21-6d4f0b7a3c58",
               "--dest", "target"
           )
-
+          
           Write-Host "Running jpackage..."
           & jpackage @jpackageArgs
-
+          
           if ($LASTEXITCODE -ne 0) {
               Write-Error "jpackage failed with exit code $LASTEXITCODE"
               exit $LASTEXITCODE
           }
-
+          
           if (-not (Test-Path $output)) {
               Write-Error "MSI was not created: $output"
               exit 1
           }
-
+          
           $msi = Get-Item $output
           $size = [math]::Round($msi.Length / 1MB, 2)
-
+          
           Write-Host ""
           Write-Host "=========================================="
           Write-Host "       MSI CREATED SUCCESSFULLY"
@@ -476,21 +456,19 @@ jobs:
           Write-Host "File: $($msi.FullName)"
           Write-Host "Version: $version"
           Write-Host "Size: $size MB"
-
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
           name: SessionTool-Windows
           path: target/SessionTool-*.msi
 
-
   release:
+    if: startsWith(github.ref, 'refs/tags/v')
     name: Create GitHub Release
+
     needs:
       - build-linux
       - build-windows
-
-    if: startsWith(github.ref, 'refs/tags/v')
 
     runs-on: ubuntu-24.04
 
@@ -500,17 +478,14 @@ jobs:
         with:
           name: SessionTool-Linux
           path: release/linux
-
       - name: Download Windows artifact
         uses: actions/download-artifact@v4
         with:
           name: SessionTool-Windows
           path: release/windows
-
       - name: List release files
         run: |
           find release -type f -print
-
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:

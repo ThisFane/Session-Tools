@@ -4,11 +4,11 @@
 </p>
 -->
 
-# Session Tool
+# Session Tools
 
 ### Your campaigns, your chaos, beautifully organized.
 
-Session Tool is a desktop app for game masters who have enough lore, NPCs, plot twists, and suspiciously specific tavern names to keep track of.
+Session Tools is a desktop app for game masters who have enough lore, NPCs, plot twists, and suspiciously specific tavern names to keep track of.
 
 The project is currently **focused on Masks: A New Generation**, with features and workflows designed around running Masks campaigns. The goal is to grow Session Tool into a more general tabletop campaign tool, with support for additional systems and games in the future.
 
@@ -88,7 +88,7 @@ Campaign data is stored **locally as JSON files**.
 
 No account, no cloud service, and no mysterious server deciding the fate of your campaign.
 
-Markdown is supported for **import and export**, making it easy to move campaign content in and out of Session Tool.
+Markdown is supported for **import and export**, making it easy to move campaign content in and out of Session Tools.
 
 You can import and export:
 
@@ -120,7 +120,7 @@ Built with:
 
 ## Made for tabletop chaos
 
-Session Tool is built around a simple idea:
+Session Tools is built around a simple idea:
 
 **Your campaign should be easy to manage, but still feel like yours.**
 
