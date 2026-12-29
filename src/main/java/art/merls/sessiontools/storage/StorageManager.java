@@ -1,9 +1,11 @@
 package art.merls.sessiontools.storage;
 
+import art.merls.sessiontools.SessionToolsController;
 import art.merls.sessiontools.data.Campaign;
 import art.merls.sessiontools.util.BackupManager;
 import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
+import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
@@ -112,6 +114,46 @@ public class StorageManager {
         
         // No save file found
         loadBackupSettings();
+    }
+    
+    
+    public static void deleteCampaign(SessionToolsController sessionToolsController, Campaign selectedCampaign, ComboBox<Campaign> campaignComboBox) {
+        if (selectedCampaign == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("No Campaign Selected");
+            alert.setHeaderText("Please select a campaign first.");
+            alert.setContentText("No campaign is currently selected to delete.");
+            alert.getDialogPane().getStylesheets().add(SessionToolsController.class.getResource(ResourceLocation.getStyleSheet()).toExternalForm());
+            alert.showAndWait();
+            return;
+        }
+        
+        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmAlert.setTitle("Delete Campaign");
+        confirmAlert.setHeaderText("Are you sure you want to delete \"" + selectedCampaign.getName() + "\"?");
+        confirmAlert.setContentText("This will permanently delete the campaign \"" + selectedCampaign.getName() + "\" and all of its sessions and notes. This action cannot be undone.");
+        confirmAlert.getDialogPane().getStylesheets().add(SessionToolsController.class.getResource(ResourceLocation.getStyleSheet()).toExternalForm());
+        
+        confirmAlert.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                // Delete the campaign's individual file
+                try {
+                    Path campaignFile = Paths.get(SaveUtil.getCampaignFile(selectedCampaign));
+                    if (Files.exists(campaignFile)) {
+                        Files.delete(campaignFile);
+                    }
+                } catch (IOException e) {
+                    System.err.println("Warning: Could not delete campaign file: " + e.getMessage());
+                }
+                
+                campaignComboBox.getItems().remove(selectedCampaign);
+                sessionToolsController.clearSessionSelection();
+                if (!campaignComboBox.getItems().isEmpty()) {
+                    campaignComboBox.getSelectionModel().selectFirst();
+                }
+                sessionToolsController.reloadData();
+            }
+        });
     }
     
     /**
