@@ -2,7 +2,6 @@ package art.merls.sessiontools.ui;
 
 import art.merls.sessiontools.data.Note;
 import art.merls.sessiontools.util.TextStyle;
-import javafx.scene.Node;
 import javafx.scene.text.Text;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,7 +11,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class BasicFormatingHelper {
+public class BasicFormattingHelper {
     private static final String boldPattern = "\\*\\*(.+?)\\*\\*";
     private static final String italicPattern = "__(.+?)__";
     private static final String plainPattern  = "([^*_]+)";

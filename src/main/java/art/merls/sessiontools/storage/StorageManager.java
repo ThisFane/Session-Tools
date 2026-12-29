@@ -49,19 +49,18 @@ public class StorageManager {
     }
     
     public static void save(ComboBox<Campaign> campaignComboBox) {
-        // Create the campaigns directory if it doesn't exist
         SaveUtil.getCampaignsDirPath();
         
         var gson = new GsonBuilder()
-                           .registerTypeAdapter(
-                                   LocalDateTime.class, (JsonSerializer<LocalDateTime>)
-                                                                (src, typeOfSrc, context) -> new JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)))
+                           .registerTypeAdapter(LocalDateTime.class,
+                                   (JsonSerializer<LocalDateTime>)
+                                           (src, typeOfSrc, context)
+                                                   -> new JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)))
                            .setPrettyPrinting()
                            .create();
         
         var campaigns = campaignComboBox.getItems();
         
-        // Write each campaign to its own file
         for (Campaign campaign : campaigns) {
             try (var writer = new FileWriter(SaveUtil.getCampaignFile(campaign))) {
                 gson.toJson(campaign, writer);
@@ -70,7 +69,6 @@ public class StorageManager {
             }
         }
         
-        // Write the index file with all campaign names
         try (var writer = new FileWriter(SaveUtil.getCampaignIndexFile())) {
             List<String> campaignNames = new ArrayList<>();
             for (Campaign campaign : campaigns) {
@@ -81,7 +79,6 @@ public class StorageManager {
             e.printStackTrace();
         }
         
-        // Auto backup if enabled
         if (autoBackupEnabled) {
             BackupManager.backupIfDue();
             BackupManager.cleanupOldBackups(maxBackups);
@@ -96,23 +93,19 @@ public class StorageManager {
                                                                                                   LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME))
                            .create();
         
-        // Check for new format first (campaigns.json index file)
         var indexFilePath = Paths.get(SaveUtil.getCampaignIndexFile());
         var oldDataFilePath = Paths.get(SaveUtil.getSaveFileLocation());
         
-        // If new format exists, load from per-campaign files
         if (Files.exists(indexFilePath)) {
             loadFromNewFormat(gson, campaignComboBox);
             return;
         }
         
-        // If old format exists, migrate to new format
         if (Files.exists(oldDataFilePath)) {
             migrateFromOldFormat(gson, campaignComboBox, mainBox);
             return;
         }
         
-        // No save file found
         loadBackupSettings();
     }
     
@@ -161,7 +154,6 @@ public class StorageManager {
      */
     private static void loadFromNewFormat(Gson gson, ComboBox<Campaign> campaignComboBox) {
         try {
-            // Read the index file to get campaign names
             String indexContent = Files.readString(Paths.get(SaveUtil.getCampaignIndexFile()));
             Type listType = new TypeToken<ArrayList<String>>() {}.getType();
             List<String> campaignNames = gson.fromJson(indexContent, listType);
@@ -212,7 +204,6 @@ public class StorageManager {
                 try {
                     BackupManager.setLastBackupTime(Instant.parse(timeStr));
                 } catch (Exception e) {
-                    // Ignore parse errors
                 }
             }
             
@@ -240,10 +231,8 @@ public class StorageManager {
                     return;
                 }
                 
-                // Create campaigns directory
                 SaveUtil.getCampaignsDirPath();
                 
-                // Write each campaign to its own file
                 for (Campaign campaign : campaigns) {
                     try (var writer = new FileWriter(SaveUtil.getCampaignFile(campaign))) {
                         gson.toJson(campaign, writer);
@@ -252,7 +241,6 @@ public class StorageManager {
                     }
                 }
                 
-                // Write the index file
                 try (var writer = new FileWriter(SaveUtil.getCampaignIndexFile())) {
                     List<String> campaignNames = new ArrayList<>();
                     for (Campaign campaign : campaigns) {
@@ -261,17 +249,14 @@ public class StorageManager {
                     gson.toJson(campaignNames, writer);
                 }
                 
-                // Delete the old data.json file
                 Files.delete(Paths.get(SaveUtil.getSaveFileLocation()));
                 
-                // Load the campaigns
                 campaignComboBox.getItems().setAll(campaigns);
                 loadBackupSettings();
                 
             } catch (Exception e) {
                 System.err.println("JSON parsing error during migration: " + e.getMessage());
                 
-                // Try to auto-fix the JSON - fileContent is already available from outer scope
                 
                 String fixedContent = JsonRecoveryUtil.tryFixJson(fileContent);
                 if (fixedContent != null) {
@@ -334,7 +319,6 @@ public class StorageManager {
             Path campaignFile = campaignsDir.resolve(sanitized + ".json");
             
             if (!Files.exists(campaignFile)) {
-                // Try to find by scanning directory
                 try (var stream = Files.list(campaignsDir)) {
                     Campaign found = stream
                                              .filter(p -> p.toString().endsWith(".json"))
@@ -374,7 +358,6 @@ public class StorageManager {
     }
     
     private static void handleJsonRecovery(ComboBox<Campaign> campaignComboBox, String corruptedContent, VBox mainBox) {
-        // Get available backups
         List<java.nio.file.Path> backups = JsonRecoveryUtil.getAvailableBackups();
         
         // Build the recovery alert
@@ -390,7 +373,6 @@ public class StorageManager {
             content.append("You can save the corrupted file for manual inspection, then close the application.");
             alert.setContentText(content.toString());
             
-            // Add buttons: Save corrupted file, Close
             ButtonType saveCorruptedBtn = new ButtonType("Save Corrupted File", ButtonBar.ButtonData.CANCEL_CLOSE);
             ButtonType closeBtn = new ButtonType("Close", ButtonBar.ButtonData.CANCEL_CLOSE);
             alert.getButtonTypes().setAll(saveCorruptedBtn, closeBtn);
@@ -405,20 +387,16 @@ public class StorageManager {
             content.append("Backups are available. You can restore from a backup or save the corrupted file.\n\n");
             content.append("Available backups (newest first):\n");
             
-            // List backups in reverse order (newest first)
             for (int i = backups.size() - 1; i >= 0; i--) {
                 content.append("  ").append(backups.get(i).getFileName().toString()).append("\n");
             }
             content.append("\nChoose an action:");
             alert.setContentText(content.toString());
             
-            // Create button types for each backup
             List<ButtonType> buttonTypes = new ArrayList<>();
             
-            // Map from button text to backup path
             Map<ButtonType, Path> backupButtons = new HashMap<>();
             
-            // Add restore buttons for each back up (newest first, limit to 5 most recent)
             int maxShow = Math.min(5, backups.size());
             for (int i = backups.size() - 1; i >= backups.size() - maxShow; i--) {
                 String btnText = "Restore " + backups.get(i).getFileName().toString();
@@ -437,10 +415,8 @@ public class StorageManager {
             
             alert.showAndWait().ifPresent(response -> {
                 if (backupButtons.containsKey(response)) {
-                    // Restore from selected backup
                     java.nio.file.Path selectedBackup = backupButtons.get(response);
                     
-                    // Ask if user wants to save corrupted file first
                     Alert saveAlert = new Alert(Alert.AlertType.CONFIRMATION);
                     saveAlert.setTitle("Save Corrupted File?");
                     saveAlert.setHeaderText("Would you like to save the corrupted file before restoring?");
@@ -452,7 +428,6 @@ public class StorageManager {
                             JsonRecoveryUtil.saveCorruptedFile(corruptedContent, stage);
                         }
                         
-                        // Restore from backup
                         boolean success = JsonRecoveryUtil.restoreFromBackup(selectedBackup);
                         if (success) {
                             Alert successAlert = new Alert(Alert.AlertType.INFORMATION);
@@ -461,7 +436,6 @@ public class StorageManager {
                             successAlert.setContentText("Reloading data from the restored file...");
                             successAlert.showAndWait();
                             
-                            // Reload the data
                             load(campaignComboBox, mainBox);
                         } else {
                             Alert failAlert = new Alert(Alert.AlertType.ERROR);
@@ -478,7 +452,6 @@ public class StorageManager {
             });
         }
         
-        // Load backup settings even if data load failed
         loadBackupSettings();
     }
     

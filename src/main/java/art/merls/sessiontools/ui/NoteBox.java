@@ -3,7 +3,6 @@ package art.merls.sessiontools.ui;
 import art.merls.sessiontools.SessionToolsController;
 import art.merls.sessiontools.data.Note;
 import art.merls.sessiontools.util.SceneSetupUtil;
-import art.merls.sessiontools.util.TextStyle;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -17,8 +16,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.UnaryOperator;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static javafx.scene.Node.BASELINE_OFFSET_SAME_AS_HEIGHT;
 
@@ -51,7 +48,7 @@ public class NoteBox<T extends Pane> {
         container.setStyle( "-fx-background-color: " + note.getColor() +";");
         
         
-        TextFlow noteText = new TextFlow(BasicFormatingHelper.formatTextInNodes(note).toArray(new Text[0]));
+        TextFlow noteText = new TextFlow(BasicFormattingHelper.formatTextInNodes(note).toArray(new Text[0]));
         VBox.setVgrow(noteText, Priority.SOMETIMES);
         noteText.setMinHeight(BASELINE_OFFSET_SAME_AS_HEIGHT);
         
