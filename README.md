@@ -112,7 +112,7 @@ From the project directory, run:
 
 Built with:
 
-- Java 25
+- Java 27
 - JavaFX
 - Maven
 - JSON-based local storage
