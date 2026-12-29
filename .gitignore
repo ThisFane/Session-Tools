@@ -193,4 +193,4 @@ $RECYCLE.BIN/
 *.lnk
 
 ### Campaign ###
-*.json
+/campaign/
