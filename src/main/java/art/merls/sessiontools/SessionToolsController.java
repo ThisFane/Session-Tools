@@ -4,6 +4,7 @@ import art.merls.sessiontools.data.Campaign;
 import art.merls.sessiontools.data.Note;
 import art.merls.sessiontools.data.Session;
 import art.merls.sessiontools.data.Tag;
+import art.merls.sessiontools.generators.name.NameGeneratorDialog;
 import art.merls.sessiontools.generators.powers.PowerGeneratorDialog;
 import art.merls.sessiontools.generators.powers.SuperPowerGenerator;
 import art.merls.sessiontools.storage.*;
@@ -11,6 +12,7 @@ import art.merls.sessiontools.ui.StatsDialog;
 import art.merls.sessiontools.ui.TagToggleButton;
 import art.merls.sessiontools.util.*;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
@@ -38,7 +40,6 @@ import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -569,12 +570,12 @@ public class SessionToolsController implements Initializable {
     
     @FXML
     private void onPowerGenMenuClick(){
-        var pGen = SuperPowerGenerator.getInstance();
-        var power = pGen.getRandomPower();
-  
         PowerGeneratorDialog.openPowerGeneratorDialog(this,noteAnchor);
     }
     
+    public void onNameGenMenuClick(ActionEvent actionEvent) {
+        NameGeneratorDialog.openNameGeneratorDialog(this,noteAnchor);
+    }
     
 
     
@@ -1142,4 +1143,5 @@ public class SessionToolsController implements Initializable {
                    .replace("&", "\\&");
     }
     
+
 }

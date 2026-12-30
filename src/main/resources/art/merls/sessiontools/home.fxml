@@ -44,7 +44,7 @@
                   <MenuItem mnemonicParsing="false" onAction="#onToggleTeamPool" text="Toggle Team Pool" />
                   <Menu mnemonicParsing="false" text="Generators">
                      <items>
-                        <MenuItem mnemonicParsing="false" text="Name" />
+                        <MenuItem mnemonicParsing="false" onAction="#onNameGenMenuClick" text="Name" />
                         <MenuItem fx:id="powerGen" mnemonicParsing="false" onAction="#onPowerGenMenuClick" text="Power" />
                         <MenuItem mnemonicParsing="false" text="NPC" />
                         <MenuItem mnemonicParsing="false" text="Tavern" />
