@@ -12,7 +12,8 @@ module art.merls.sessiontools {
     
     // Add this line to allow Gson to access your data classes
     opens art.merls.sessiontools.data to com.google.gson;
-
+    opens art.merls.sessiontools.generators.name to com.google.gson;
+    
     exports art.merls.sessiontools;
     exports art.merls.sessiontools.data;
     opens art.merls.sessiontools to com.google.gson, javafx.fxml;

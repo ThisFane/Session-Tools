@@ -1,5 +1,6 @@
 package art.merls.sessiontools.generators.powers;
 
+import art.merls.sessiontools.SessionToolsController;
 import com.google.gson.Gson;
 
 import java.io.InputStreamReader;
@@ -8,17 +9,18 @@ import java.util.List;
 import java.util.Random;
 
 public class SuperPowerGenerator {
-    private List<Power> powers;
+    private List<PowerEntry> powerEntries;
     private static SuperPowerGenerator instance;
     private static final Random RANDOM = new Random();
     
     private SuperPowerGenerator(){
         setUpPowers();
+        IO.println(powerEntries.size());
     }
     
     
-    public Power getRandomPower(){
-        return powers.get(RANDOM.nextInt(powers.size()));
+    public PowerEntry getRandomPower(){
+        return powerEntries.get(RANDOM.nextInt(powerEntries.size()));
     }
     
     public static synchronized SuperPowerGenerator getInstance(){
@@ -30,23 +32,27 @@ public class SuperPowerGenerator {
     }
     
     
-    private void setUpPowers(){
-        var json = new Gson();
+    private void setUpPowers() {
+        var gson = new Gson();
         
-        var stream = SuperPowerGenerator.class.getResourceAsStream("/art/merls/sessiontools/data/powers.json");
+        var stream = SessionToolsController.class.getResourceAsStream(
+                "/art/merls/sessiontools/data/powers.json"
+        );
         
         if (stream == null) {
-            System.err.println("powers.json not found on classpath");
+            throw new IllegalStateException("powers.json not found on classpath");
         }
         
-        try {
-            assert stream != null;
-            try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-                var data = json.fromJson(reader, PowerData.class);
-                this.powers = data.powers;
+        try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            var data = gson.fromJson(reader, PowerData.class);
+            
+            if (data == null || data.powers == null) {
+                throw new IllegalStateException("powers.json contains no power entries");
             }
+            
+            this.powerEntries = data.powers;
         } catch (Exception e) {
-            System.err.println("Failed to load powers.json Exception: " + e);
+            throw new IllegalStateException("Failed to load powers.json", e);
         }
     }
     

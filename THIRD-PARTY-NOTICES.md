@@ -22,5 +22,6 @@ The following direct dependencies are declared for the application. License link
 | JetBrains Annotations | 26.0.2 | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | OpenJFX | 26 | [GPL-2.0 with the Classpath Exception](https://openjdk.org/legal/gplv2+ce.html) |
 | Apache Commons Lang | 3.20.0 | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| Name data (Behind the Name) | - | CC BY-SA 4.0 |
 
 This table lists direct dependencies only. The packaged application may also contain transitive dependencies and platform-specific native components. Before distributing a release, verify the resolved runtime and native components and include their applicable copyright notices and full license texts with each installer or app image.

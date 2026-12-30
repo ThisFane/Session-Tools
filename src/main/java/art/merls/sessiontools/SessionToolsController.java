@@ -21,6 +21,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuBar;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.layout.*;
@@ -603,6 +604,81 @@ public class SessionToolsController implements Initializable {
         alert.getDialogPane().getStylesheets().add(getClass().getResource("/art/merls/sessiontools/flat.css").toExternalForm());
         alert.showAndWait();
     }
+    
+
+    @FXML
+    public void showCreditsDialog() {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Credits");
+        alert.setHeaderText("Session Tools v1.0");
+        
+        TextArea credits = new TextArea("""
+            Third-Party Notices
+
+            Session Tools includes third-party data and software. Their licenses apply to those components and are not changed by this notice.
+
+            Superpower Wiki power data
+
+            The power data bundled with Session Tools is derived from the Superpower Wiki at Fandom and is compiled and formatted as JSON for use in the application. The bundled data identifies its source, and individual source-page URLs are preserved where available.
+            
+            Attribution:
+            Data from Behind the Name
+            
+            Source:
+            https://www.behindthename.com
+
+            License:
+            Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)
+            https://creativecommons.org/licenses/by-sa/4.0/
+            
+            
+            Attribution:
+            Data from the Superpower Wiki at Fandom
+
+            Source:
+            https://powerlisting.fandom.com
+
+            License:
+            Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)
+            https://creativecommons.org/licenses/by-sa/3.0/
+
+            The data is subject to the CC BY-SA 3.0 terms, including attribution, identification of adaptations, and share-alike requirements for adaptations. Those terms apply to the data, not automatically to unrelated Session Tools code or other components.
+
+            Direct software dependencies
+
+            Gson 2.13.2
+            Apache License 2.0
+            https://www.apache.org/licenses/LICENSE-2.0
+
+            JetBrains Annotations 26.0.2
+            Apache License 2.0
+            https://www.apache.org/licenses/LICENSE-2.0
+
+            OpenJFX 26
+            GPL-2.0 with the Classpath Exception
+            https://openjdk.org/legal/gplv2+ce.html
+
+            Apache Commons Lang 3.20.0
+            Apache License 2.0
+            https://www.apache.org/licenses/LICENSE-2.0
+
+            This table lists direct dependencies only. The packaged application may also contain transitive dependencies and platform-specific native components. Before distributing a release, verify the resolved runtime and native components and include their applicable copyright notices and full license texts with each installer or app image.
+            """);
+        
+        credits.setEditable(false);
+        credits.setWrapText(true);
+        credits.setPrefWidth(600);
+        credits.setPrefHeight(500);
+        
+        alert.getDialogPane().setContent(credits);
+        
+        alert.getDialogPane().getStylesheets().add(
+                getClass().getResource("/art/merls/sessiontools/flat.css").toExternalForm()
+        );
+        
+        alert.showAndWait();
+    }
+
     
     
     public boolean nameIsUnique(String name) {

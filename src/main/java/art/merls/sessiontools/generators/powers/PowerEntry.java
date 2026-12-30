@@ -1,6 +1,6 @@
 package art.merls.sessiontools.generators.powers;
 
-public class Power {
+public class PowerEntry {
     private String title;
     private String description;
     @com.google.gson.annotations.SerializedName("source_url")

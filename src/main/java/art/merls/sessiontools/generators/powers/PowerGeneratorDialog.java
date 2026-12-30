@@ -118,10 +118,10 @@ public class PowerGeneratorDialog {
         openSourceOnClick(power);
     }
     
-    private static void setPower(Power power) {
-        POWER_TITLE_TEXT.setText(power.getTitle());
-        POWER_TITLE_DESCRIPTION.setText(power.getDescription());
-        POWER_TITLE_URL.setText(power.getUrl());
+    private static void setPower(PowerEntry powerEntry) {
+        POWER_TITLE_TEXT.setText(powerEntry.getTitle());
+        POWER_TITLE_DESCRIPTION.setText(powerEntry.getDescription());
+        POWER_TITLE_URL.setText(powerEntry.getUrl());
     }
     
     private static void resetPowerFields() {
@@ -130,10 +130,10 @@ public class PowerGeneratorDialog {
         POWER_TITLE_URL.setText("");
     }
     
-    private static void openSourceOnClick(Power power) {
+    private static void openSourceOnClick(PowerEntry powerEntry) {
         POWER_TITLE_URL.setOnAction(_ -> {
             try {
-                var url = power.getUrl();
+                var url = powerEntry.getUrl();
                 
                 if (SystemUtils.IS_OS_LINUX) {
                     new ProcessBuilder("xdg-open", url).start();

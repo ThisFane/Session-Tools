@@ -54,6 +54,7 @@
             <Menu mnemonicParsing="false" text="Help">
                <items>
                   <MenuItem mnemonicParsing="false" onAction="#showAboutDialog" text="About" />
+                  <MenuItem mnemonicParsing="false" onAction="#showCreditsDialog" text="Credits" />
                </items>
             </Menu>
          </menus>
