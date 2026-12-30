@@ -570,11 +570,11 @@ public class SessionToolsController implements Initializable {
     
     @FXML
     private void onPowerGenMenuClick(){
-        PowerGeneratorDialog.openPowerGeneratorDialog(this,noteAnchor);
+        PowerGeneratorDialog.openPowerGeneratorDialog(noteAnchor);
     }
     
     public void onNameGenMenuClick(ActionEvent actionEvent) {
-        NameGeneratorDialog.openNameGeneratorDialog(this,noteAnchor);
+        NameGeneratorDialog.openNameGeneratorDialog(noteAnchor);
     }
     
 

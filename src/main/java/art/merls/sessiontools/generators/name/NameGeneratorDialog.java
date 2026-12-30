@@ -76,12 +76,12 @@ public class NameGeneratorDialog {
         DIALOG_POP_UP.setHeight(250);
     }
     
-    public static void openNameGeneratorDialog(@NotNull SessionToolsController parentController, @NotNull Parent parentNode){
+    public static void openNameGeneratorDialog(@NotNull Parent parentNode){
         
         if (DIALOG_POP_UP.getOwner() == null) {
             DIALOG_POP_UP.initOwner(parentNode.getScene().getWindow());
             
-            setStyles(parentController);
+            setStyles();
             
             ROOT.getChildren().addAll(TITLE, NAME_TEXT_FIELD, SURNAME_TEXT_FIELD, BUTTON_BOX);
             
@@ -94,8 +94,8 @@ public class NameGeneratorDialog {
 
     }
     
-    private static void setStyles(@NotNull SessionToolsController parentController) {
-        URL resource = parentController.getClass().getResource(ResourceLocation.getStyleSheet());
+    private static void setStyles() {
+        URL resource = SessionToolsController.class.getResource(ResourceLocation.getStyleSheet());
         
         assert resource != null;
         TITLE.setStyle("-fx-font-weight: bold; -fx-font-size: 22px;");

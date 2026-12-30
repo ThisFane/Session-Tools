@@ -80,12 +80,12 @@ public class PowerGeneratorDialog {
         DIALOG_POP_UP.setHeight(250);
     }
     
-    public static void openPowerGeneratorDialog(@NotNull SessionToolsController parentController, @NotNull Parent parentNode){
+    public static void openPowerGeneratorDialog(@NotNull Parent parentNode){
         
         if (DIALOG_POP_UP.getOwner() == null) {
             DIALOG_POP_UP.initOwner(parentNode.getScene().getWindow());
             
-            setStyles(parentController);
+            setStyles();
             
             ROOT.getChildren().addAll(POWER_DIALOG_TITLE, POWER_TITLE_TEXT, POWER_TITLE_DESCRIPTION, POWER_TITLE_URL, ANDOM_POWER_BUTTON);
             
@@ -98,8 +98,8 @@ public class PowerGeneratorDialog {
 
     }
     
-    private static void setStyles(@NotNull SessionToolsController parentController) {
-        URL resource = parentController.getClass().getResource(ResourceLocation.getStyleSheet());
+    private static void setStyles() {
+        URL resource = SessionToolsController.class.getResource(ResourceLocation.getStyleSheet());
         
         assert resource != null;
         
