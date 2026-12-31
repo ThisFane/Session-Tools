@@ -4,6 +4,7 @@ import art.merls.sessiontools.data.Campaign;
 import art.merls.sessiontools.util.BackupManager;
 import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.FileWriter;
 import java.io.IOException;
@@ -11,6 +12,7 @@ import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -61,21 +63,36 @@ public class StorageManager {
         SaveUtil.getCampaignsDirPath();
     }
     
-    private static void saveCampaigns(List<Campaign> campaigns, List<String> campaignNames) {
+    private static void saveCampaigns(@NotNull List<Campaign> campaigns, List<String> campaignNames) {
         for (Campaign campaign : campaigns) {
-            try (var writer = new FileWriter(SaveUtil.getCampaignFile(campaign))) {
-                GSON.toJson(campaign, writer);
-                campaignNames.add(campaign.getName());
-            } catch (IOException e) {
+            campaignNames.add(campaign.getName());
+            
+            var target = Path.of(SaveUtil.getCampaignFile(campaign));
+            var temp = Path.of(target + ".new");
+            
+            try {
+                try (var writer = Files.newBufferedWriter(temp)) {
+                    GSON.toJson(campaign, writer);
+                }
+                Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException | JsonIOException e) {
                 e.printStackTrace();
             }
         }
     }
     
     private static void saveIndex(List<String> campaignNames) {
-        try (var writer = new FileWriter(SaveUtil.getCampaignIndexFile())) {
-            GSON.toJson(campaignNames, writer);
-        } catch (IOException e) {
+        var target = Path.of(SaveUtil.getCampaignIndexFile());
+        var temp = Path.of(target + ".new");
+        
+        try {
+            try (var writer = Files.newBufferedWriter(temp)) {
+                GSON.toJson(campaignNames, writer);
+            }
+            Files.move(temp, target,
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException | JsonIOException e) {
             e.printStackTrace();
         }
     }

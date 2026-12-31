@@ -12,7 +12,7 @@ import java.util.List;
  */
 public class Campaign {
     private String name;
-    private List<Session> sessions;
+    private final List<Session> sessions;
     private List<Tag> campaignTags;
     private boolean isTeamVisible = true;
     
